@@ -15,9 +15,45 @@ const Chords = (() => {
     return (flat ? FLAT : SHARP)[(((i + n) % 12) + 12) % 12];
   }
 
-  function transpose(chord, n) {
-    if (!n || !CHORD.test(chord)) return chord;
-    return chord.replace(/(^\(?|\/)([A-G][#b]?)/g, (_, p, note) => p + shiftNote(note, n));
+  /* acc: '' אוטומטי, 'sharp' דיאזים, 'flat' במולים */
+  function transpose(chord, n, acc) {
+    if ((!n && !acc) || !CHORD.test(chord)) return chord;
+    return chord.replace(/(^\(?|\/)([A-G][#b]?)/g, (_, p, note) => {
+      let out = n ? shiftNote(note, n) : note;
+      const list = acc === 'sharp' ? FLAT : acc === 'flat' ? SHARP : null;
+      if (list && out.length > 1 && list.includes(out)) out = (acc === 'sharp' ? SHARP : FLAT)[list.indexOf(out)];
+      return p + out;
+    });
+  }
+
+  function simplify(chord) {
+    if (!CHORD.test(chord)) return chord;
+    const m = chord.replace(/^\(|\)$/g, '').match(/^([A-G][#b]?)([^\/]*)/);
+    const q = m[2];
+    return m[1] + (/^dim|^°/.test(q) ? 'dim' : /^(min|m(?!aj))/.test(q) ? 'm' : '');
+  }
+
+  const norm = n => ((n % 12) + 12) % 12;
+  const signed = k => k > 6 ? k - 12 : k;
+
+  /* שם הטון לתצוגה: "+2 (Bm)" */
+  function toneName(song, k) {
+    const s = signed(k);
+    const label = k ? (s > 0 ? '+' + s : String(s)) : 'מקור';
+    return song.key ? `${label} (${transpose(song.key, s, song.accidental)})` : label;
+  }
+  const order = [7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6]; // מ-5- עד 6+
+
+  /* האקורד שיוצג, לפי הגדרות השיר: עריכה ידנית קודמת לחישוב האוטומטי */
+  function resolve(chord, song, steps, simple) {
+    const manual = song.overrides?.[norm(steps)]?.[chord];
+    if (norm(steps) && manual) return simple ? simplify(manual) : manual;
+    const base = simple ? (song.simple?.[chord] || simplify(chord)) : chord;
+    return transpose(base, steps, song.accidental);
+  }
+
+  function list(body) {
+    return [...new Set([...(body || '').matchAll(/\[([^\[\]]*)\]/g)].map(m => m[1]).filter(c => CHORD.test(c)))];
   }
 
   function isChordLine(line) {
@@ -71,7 +107,9 @@ const Chords = (() => {
   }
 
   /* מצייר שיר לתוך אלמנט. כל התוכן מוכנס כטקסט בלבד (בטוח מהזרקת HTML). */
-  function render(target, body, lang, steps = 0) {
+  function render(target, song, steps = 0, simple = false) {
+    const { body, lang } = song;
+    const show = c => resolve(c, song, steps, simple);
     target.replaceChildren();
     target.dir = lang === 'en' ? 'ltr' : 'rtl';
     for (const line of (body || '').replace(/\r/g, '').split('\n')) {
@@ -83,7 +121,7 @@ const Chords = (() => {
       if (hasChords && !lyricsOnly.trim()) {
         const row = el('div', 'line chord-only');
         row.dir = 'ltr';
-        parts.filter((_, i) => i % 2).forEach(c => row.append(el('span', 'chord', transpose(c, steps))));
+        parts.filter((_, i) => i % 2).forEach(c => row.append(el('span', 'chord', show(c))));
         target.append(row);
         continue;
       }
@@ -93,7 +131,7 @@ const Chords = (() => {
         if (!word) { word = el('span', 'word'); row.append(word); }
         const seg = el('span', 'seg');
         if (hasChords) {
-          const c = el('span', chord ? 'chord' : 'chord none', chord ? transpose(chord, steps) : ' ');
+          const c = el('span', chord ? 'chord' : 'chord none', chord ? show(chord) : ' ');
           c.dir = 'ltr';
           seg.append(c);
         }
@@ -116,5 +154,5 @@ const Chords = (() => {
     }
   }
 
-  return { transpose, isChordLine, fromPlain, render };
+  return { transpose, simplify, resolve, list, norm, signed, toneName, order, isChordLine, fromPlain, render };
 })();

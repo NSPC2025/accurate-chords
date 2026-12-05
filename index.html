@@ -31,7 +31,7 @@
       <div class="toolbar">
         <span class="group">טון
           <button type="button" id="down">−</button>
-          <output id="steps">0</output>
+          <select id="tone" aria-label="בחירת טון"></select>
           <button type="button" id="up">+</button>
         </span>
         <span class="group">גופן
@@ -39,9 +39,10 @@
           <button type="button" id="bigger">א+</button>
         </span>
         <button type="button" id="toggleChords">הסתר אקורדים</button>
+        <button type="button" id="simpleBtn">אקורדים פשוטים</button>
         <span class="group">
           <button type="button" id="scrollBtn">▶ גלילה</button>
-          <input type="range" id="speed" min="1" max="10" value="3" aria-label="מהירות גלילה">
+          <label class="group">מהירות <input type="range" id="speed" min="1" max="10" value="3"></label>
         </span>
         <button type="button" onclick="print()">הדפסה</button>
       </div>

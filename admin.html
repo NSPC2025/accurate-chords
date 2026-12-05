@@ -49,7 +49,33 @@
           <button type="button" id="insert">הוסף אקורד</button>
         </div>
         <textarea id="body" rows="14" required spellcheck="false" placeholder="[Am]מילות השיר [G]כאן"></textarea>
+        <details open>
+          <summary>טרנספוזיציה ואקורדים</summary>
+          <label>כתיבת חצאי טונים
+            <select id="accidental">
+              <option value="">אוטומטי (לפי האקורד המקורי)</option>
+              <option value="sharp">דיאז (A#)</option>
+              <option value="flat">במול (Bb)</option>
+            </select>
+          </label>
+          <h3>טונים שיוצעו לגולשים</h3>
+          <p class="muted">טון המקור תמיד זמין. אם הכול מסומן, כל הטונים זמינים.</p>
+          <div class="row" id="tones"></div>
+          <button type="button" id="allTones">סמן הכול</button>
+          <button type="button" id="noTones">נקה הכול</button>
+          <h3>עריכה ידנית לפי טון</h3>
+          <label>טון לעריכה<select id="editTone" class="nodirty"></select></label>
+          <p class="muted">שדה ריק = החישוב האוטומטי (מוצג באפור).</p>
+          <div id="manual" class="map"></div>
+          <h3>אקורדים פשוטים</h3>
+          <p class="muted">ההחלפה בטון המקור. היא עוברת טרנספוזיציה יחד עם השיר. בטון שערכת ידנית, הגרסה הפשוטה נגזרת מהעריכה.</p>
+          <div id="simpleMap" class="map"></div>
+        </details>
         <h2>תצוגה מקדימה</h2>
+        <div class="row">
+          <label class="group">טון <select id="previewTone" class="nodirty"></select></label>
+          <label class="check"><input type="checkbox" id="previewSimple" class="nodirty"> אקורדים פשוטים</label>
+        </div>
         <div id="preview" class="sheet"></div>
         <div class="row">
           <button class="primary" id="save">שמירה ופרסום</button>

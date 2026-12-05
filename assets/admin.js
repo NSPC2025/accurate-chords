@@ -2,6 +2,8 @@
 const $ = id => document.getElementById(id);
 const PATH = 'data/songs.json';
 let cfg = null, songs = [], editingId = null, beforeConvert = null, dirty = false;
+let opts = { tones: [], overrides: {}, simple: {} }, signature = '';
+const ALL = Chords.order.filter(k => k);
 
 const read = (s, k) => { try { return window[s].getItem(k); } catch { return null; } };
 const write = (s, k, v) => { try { v === null ? window[s].removeItem(k) : window[s].setItem(k, v); } catch {} };
@@ -66,15 +68,94 @@ function fillPicker() {
   $('picker').value = editingId || '';
 }
 
+const draft = () => ({
+  body: $('body').value, lang: $('lang').value, key: $('key').value.trim(),
+  accidental: $('accidental').value, overrides: opts.overrides, simple: opts.simple
+});
+
+function mapRows(target, chords, values, suggest) {
+  target.replaceChildren(...chords.map(chord => {
+    const row = document.createElement('label');
+    const name = document.createElement('span');
+    const input = document.createElement('input');
+    row.dir = input.dir = 'ltr';
+    name.textContent = `${chord} →`;
+    input.value = values()[chord] || '';
+    input.placeholder = suggest(chord);
+    input.oninput = () => {
+      const v = input.value.trim();
+      if (v) values(true)[chord] = v; else delete values()[chord];
+    };
+    input.onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); };
+    row.append(name, input);
+    return row;
+  }));
+  if (!chords.length) target.textContent = 'עדיין אין אקורדים בשיר.';
+}
+
+function fillTones(song) {
+  for (const [id, keys] of [['editTone', ALL], ['previewTone', Chords.order]]) {
+    const old = $(id).value;
+    $(id).replaceChildren(...keys.map(k => new Option(Chords.toneName(song, k), k)));
+    $(id).value = keys.includes(Number(old)) && old !== '' ? old : (id === 'editTone' ? '1' : '0');
+  }
+  $('tones').replaceChildren(...ALL.map(k => {
+    const label = document.createElement('label');
+    label.className = 'check';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = opts.tones.includes(k);
+    box.onchange = () => { opts.tones = box.checked ? [...opts.tones, k] : opts.tones.filter(t => t !== k); };
+    const text = document.createElement('bdi');
+    text.textContent = Chords.toneName(song, k);
+    label.append(box, text);
+    return label;
+  }));
+}
+
+/* בונה מחדש את הטבלאות רק כשמשהו שמשפיע עליהן השתנה, כדי לא לאבד את הסמן */
+function drawOptions() {
+  const song = draft(), chords = Chords.list(song.body);
+  const toneSig = JSON.stringify([song.key, song.accidental]);
+  if ($('tones').dataset.sig !== toneSig) { fillTones(song); $('tones').dataset.sig = toneSig; }
+  const k = Number($('editTone').value);
+  const next = JSON.stringify([chords, toneSig, k]);
+  if (next === signature) return;
+  signature = next;
+  mapRows($('manual'), chords, create => create ? (opts.overrides[k] ||= {}) : (opts.overrides[k] || {}),
+    c => Chords.transpose(c, Chords.signed(k), song.accidental));
+  mapRows($('simpleMap'), chords, () => opts.simple, c => Chords.simplify(c));
+}
+
 function preview() {
   $('body').dir = $('lang').value === 'en' ? 'ltr' : 'rtl';
-  Chords.render($('preview'), $('body').value, $('lang').value);
+  drawOptions();
+  Chords.render($('preview'), draft(), Number($('previewTone').value), $('previewSimple').checked);
+}
+
+/* שומר רק הגדרות של אקורדים שעדיין קיימים בשיר */
+function cleanOptions(body) {
+  const chords = Chords.list(body);
+  const keep = map => Object.fromEntries(Object.entries(map || {}).filter(([c]) => chords.includes(c)));
+  return {
+    tones: opts.tones.length === ALL.length ? [] : [...opts.tones],
+    overrides: Object.fromEntries(Object.entries(opts.overrides).map(([k, m]) => [k, keep(m)]).filter(([, m]) => Object.keys(m).length)),
+    simple: keep(opts.simple)
+  };
 }
 
 function open(song) {
   editingId = song ? song.id : null;
   for (const f of ['title', 'artist', 'key', 'capo', 'body']) $(f).value = song?.[f] ?? '';
   $('lang').value = song?.lang || 'he';
+  $('accidental').value = song?.accidental || '';
+  opts = structuredClone({
+    tones: song?.tones?.length ? song.tones : ALL,
+    overrides: song?.overrides || {},
+    simple: song?.simple || {}
+  });
+  signature = ''; delete $('tones').dataset.sig;
+  $('editTone').value = '1'; $('previewTone').value = '0'; $('previewSimple').checked = false;
   $('delete').hidden = !song;
   $('undo').hidden = true;
   $('picker').value = editingId || '';
@@ -112,7 +193,11 @@ $('picker').onchange = () => {
   if (!canLeave()) { $('picker').value = editingId || ''; return; }
   open(songs.find(s => s.id === $('picker').value));
 };
-$('editor').oninput = () => { dirty = true; preview(); };
+$('editor').oninput = e => { if (!e.target.classList.contains('nodirty')) dirty = true; preview(); };
+$('editor').onchange = e => { if (!e.target.classList.contains('nodirty')) dirty = true; preview(); };
+function setTones(list) { opts.tones = list; dirty = true; delete $('tones').dataset.sig; preview(); }
+$('allTones').onclick = () => setTones([...ALL]);
+$('noTones').onclick = () => setTones([]);
 
 $('convert').onclick = () => {
   beforeConvert = $('body').value;
@@ -142,6 +227,9 @@ $('editor').onsubmit = async e => {
   const song = { id: editingId || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}` };
   for (const f of ['title', 'artist', 'lang', 'key', 'capo']) song[f] = $(f).value.trim();
   song.body = $('body').value.replace(/\r/g, '');
+  song.accidental = $('accidental').value;
+  Object.assign(song, cleanOptions(song.body));
+  if (!opts.tones.length) { status('סמנו לפחות טון אחד, או לחצו "סמן הכול".', true); return; }
   song.updated = new Date().toISOString();
   busy(true); status('שומר…');
   try {

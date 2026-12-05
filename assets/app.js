@@ -4,7 +4,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} }
 };
-let songs = [], lang = '', current = null, steps = 0, timer = null;
+let songs = [], lang = '', current = null, steps = 0, timer = null, simple = false;
 let size = Number(store.get('size')) || 18;
 
 if (store.get('theme')) document.documentElement.dataset.theme = store.get('theme');
@@ -35,9 +35,10 @@ function drawList() {
 }
 
 function drawSong() {
-  Chords.render($('sheet'), current.body, current.lang, steps);
+  Chords.render($('sheet'), current, steps, simple);
   $('sheet').style.fontSize = size + 'px';
-  $('steps').textContent = steps > 0 ? '+' + steps : steps;
+  $('tone').value = steps;
+  $('simpleBtn').classList.toggle('active', simple);
 }
 
 function stopScroll() {
@@ -66,6 +67,7 @@ function route() {
   $('songView').hidden = !current;
   if (current) {
     steps = 0;
+    $('tone').replaceChildren(...tones().map(k => new Option(Chords.toneName(current, k), k)));
     $('songTitle').textContent = current.title;
     $('songMeta').textContent = [current.artist, current.key && `סולם: ${current.key}`, current.capo && `קאפו: ${current.capo}`].filter(Boolean).join(' · ');
     document.title = current.title;
@@ -84,8 +86,20 @@ $('filters').onclick = e => {
   [...$('filters').children].forEach(b => b.classList.toggle('active', b === e.target));
   drawList();
 };
-$('up').onclick = () => { steps = (steps + 1) % 12; drawSong(); };
-$('down').onclick = () => { steps = (steps - 1) % 12; drawSong(); };
+/* הטונים שהוגדרו לשיר (רשימה ריקה = כולם). טון המקור תמיד זמין. */
+function tones() {
+  const allowed = current.tones;
+  return Chords.order.filter(k => !k || !allowed?.length || allowed.includes(k));
+}
+function move(dir) {
+  const list = tones();
+  steps = list[(list.indexOf(steps) + dir + list.length) % list.length];
+  drawSong();
+}
+$('up').onclick = () => move(1);
+$('down').onclick = () => move(-1);
+$('tone').onchange = () => { steps = Number($('tone').value); drawSong(); };
+$('simpleBtn').onclick = () => { simple = !simple; drawSong(); };
 $('bigger').onclick = () => { size = Math.min(32, size + 2); store.set('size', size); drawSong(); };
 $('smaller').onclick = () => { size = Math.max(12, size - 2); store.set('size', size); drawSong(); };
 $('toggleChords').onclick = e => {
