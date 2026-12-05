@@ -95,3 +95,5 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:20px; 
   :root,:root[data-theme="dark"] { --bg:#fff; --card:#fff; --text:#000; --muted:#444; --accent:#000; }
 }
 input[type=range],input[type=checkbox] { accent-color:var(--accent); }
+.builder { display:flex; flex-wrap:wrap; gap:8px; align-items:center; border:1px solid var(--line); border-radius:10px; margin:0 0 12px; }
+.card .builder label { margin:0; }

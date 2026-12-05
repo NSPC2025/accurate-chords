@@ -2,7 +2,7 @@
 const Chords = (() => {
   const SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
   const FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
-  const CHORD = /^\(?[A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|\d|[#b+\-°ø]|\([^()]*\))*(?:\/[A-G][#b]?)?\)?$/;
+  const CHORD = /^\(?[A-G][#b♯♭]?(?:maj|min|dim|aug|sus|add|m|M|o(?=\d)|\d|[#b♯♭+\-°ºøØΔ△^]|\([^()]*\))*(?:\/[A-G][#b♯♭]?)?\)?$/;
   const FILLER = /^(?:\||\|\||-|–|\/|%|N\.?C\.?|\(?[xX×]\d+\)?|\(?\d+[xX×]\)?)$/;
 
   function shiftNote(note, n) {
@@ -18,7 +18,8 @@ const Chords = (() => {
   /* acc: '' אוטומטי, 'sharp' דיאזים, 'flat' במולים */
   function transpose(chord, n, acc) {
     if ((!n && !acc) || !CHORD.test(chord)) return chord;
-    return chord.replace(/(^\(?|\/)([A-G][#b]?)/g, (_, p, note) => {
+    return chord.replace(/(^\(?|\/)([A-G][#b♯♭]?)/g, (_, p, raw) => {
+      const note = raw.replace('♯', '#').replace('♭', 'b');
       let out = n ? shiftNote(note, n) : note;
       const list = acc === 'sharp' ? FLAT : acc === 'flat' ? SHARP : null;
       if (list && out.length > 1 && list.includes(out)) out = (acc === 'sharp' ? SHARP : FLAT)[list.indexOf(out)];
@@ -28,10 +29,14 @@ const Chords = (() => {
 
   function simplify(chord) {
     if (!CHORD.test(chord)) return chord;
-    const m = chord.replace(/^\(|\)$/g, '').match(/^([A-G][#b]?)([^\/]*)/);
+    const m = chord.replace(/^\(|\)$/g, '').match(/^([A-G][#b♯♭]?)([^\/]*)/);
     const q = m[2];
-    return m[1] + (/^dim|^°/.test(q) ? 'dim' : /^(min|m(?!aj))/.test(q) ? 'm' : '');
+    if (/^(dim|[°ºøØ]|o\d)|^m(in)?7?\(?[b♭-]5/.test(q)) return m[1] + 'dim';
+    if (/^(aug|\+)|^7?\(?[#♯+]5/.test(q)) return m[1] + 'aug';
+    return m[1] + (/^(min|m(?!aj)|-)/.test(q) ? 'm' : '');
   }
+
+  const OMIT = '-'; // סימון "להשמיט מהגרסה הפשוטה"
 
   const norm = n => ((n % 12) + 12) % 12;
   const signed = k => k > 6 ? k - 12 : k;
@@ -45,7 +50,11 @@ const Chords = (() => {
   const order = [7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6]; // מ-5- עד 6+
 
   /* האקורד שיוצג, לפי הגדרות השיר: עריכה ידנית קודמת לחישוב האוטומטי */
-  function resolve(chord, song, steps, simple) {
+  function resolve(mark, song, steps, simple) {
+    // [~G] מושמט במקום הזה בגרסה הפשוטה; "-" בטבלה משמיט את האקורד בכל השיר
+    const chord = mark.replace(/^~/, '');
+    if (simple && (mark !== chord || song.simple?.[chord] === '-')) return '';
+    if (simple && song.simple?.[chord] === OMIT) return '';
     const manual = song.overrides?.[norm(steps)]?.[chord];
     if (norm(steps) && manual) return simple ? simplify(manual) : manual;
     const base = simple ? (song.simple?.[chord] || simplify(chord)) : chord;
@@ -53,7 +62,7 @@ const Chords = (() => {
   }
 
   function list(body) {
-    return [...new Set([...(body || '').matchAll(/\[([^\[\]]*)\]/g)].map(m => m[1]).filter(c => CHORD.test(c)))];
+    return [...new Set([...(body || '').matchAll(/\[([^\[\]]*)\]/g)].map(m => m[1].replace(/^~/, '')).filter(c => CHORD.test(c)))];
   }
 
   function isChordLine(line) {
@@ -116,22 +125,26 @@ const Chords = (() => {
       if (!line.trim()) { target.append(el('div', 'gap')); continue; }
       if (isHeading(line)) { target.append(el('div', 'heading', line.trim())); continue; }
       const parts = line.split(/\[([^\[\]]*)\]/); // טקסט, אקורד, טקסט…
-      const hasChords = parts.length > 1;
+      const marked = parts.length > 1;
+      const hasChords = parts.some((c, i) => i % 2 && show(c)); // יש אקורד שנשאר להצגה
       const lyricsOnly = parts.filter((_, i) => i % 2 === 0).join('');
-      if (hasChords && !lyricsOnly.trim()) {
+      if (marked && !lyricsOnly.trim()) {
+        if (!hasChords) continue;
         const row = el('div', 'line chord-only');
         row.dir = 'ltr';
-        parts.filter((_, i) => i % 2).forEach(c => row.append(el('span', 'chord', show(c))));
+        parts.filter((_, i) => i % 2).map(show).filter(Boolean).forEach(c => row.append(el('span', 'chord', c)));
         target.append(row);
         continue;
       }
       const row = el('div', hasChords ? 'line with-chords' : 'line');
       let word = null;
       const add = (chord, text) => {
+        if (!text && !(chord && show(chord))) return;
         if (!word) { word = el('span', 'word'); row.append(word); }
         const seg = el('span', 'seg');
         if (hasChords) {
-          const c = el('span', chord ? 'chord' : 'chord none', chord ? show(chord) : ' ');
+          const name = chord ? show(chord) : '';
+          const c = el('span', name ? 'chord' : 'chord none', name || ' ');
           c.dir = 'ltr';
           seg.append(c);
         }

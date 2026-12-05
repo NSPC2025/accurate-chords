@@ -272,3 +272,18 @@ if (saved) {
 const refit = () => Chords.fit($('preview'));
 addEventListener('resize', refit);
 document.fonts.addEventListener('loadingdone', refit);
+
+/* בונה אקורדים: תו, סוג ובס */
+const NOTES = ['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];
+const TYPES = [['','מז׳ור'],['m','מינור m'],['7','7'],['maj7','maj7'],['m7','m7'],['dim','מוקטן dim'],['dim7','מוקטן dim7'],
+  ['°','מוקטן °'],['°7','מוקטן °7'],['m7b5','חצי מוקטן m7b5'],['ø7','חצי מוקטן ø7'],['aug','מוגדל aug'],['+','מוגדל +'],
+  ['aug7','מוגדל aug7'],['7#5','7#5'],['7b5','7b5'],['7b9','7b9'],['7#9','7#9'],['mmaj7','mmaj7'],['sus2','sus2'],['sus4','sus4'],
+  ['7sus4','7sus4'],['6','6'],['m6','m6'],['9','9'],['m9','m9'],['maj9','maj9'],['add9','add9'],['11','11'],['13','13'],['5','5']];
+$('root').append(...NOTES.map(n => new Option(n, n)));
+$('type').append(...TYPES.map(([v, t]) => new Option(t, v)));
+$('bass').append(new Option('ללא', ''), ...NOTES.map(n => new Option(n, n)));
+const built = () => $('root').value + $('type').value + ($('bass').value ? '/' + $('bass').value : '');
+const showBuilt = () => { $('build').textContent = 'הוסף ' + built(); };
+for (const id of ['root', 'type', 'bass']) $(id).addEventListener('change', showBuilt);
+$('build').onclick = () => insertChord(built());
+showBuilt();

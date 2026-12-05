@@ -8,7 +8,7 @@
   <title>ChordBook · ניהול</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Sora:wght@600;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body>
   <header class="top">
@@ -50,6 +50,13 @@
           <input id="custom" dir="ltr" placeholder="F#m7" aria-label="אקורד אחר" class="short">
           <button type="button" id="insert">הוסף אקורד</button>
         </div>
+        <fieldset class="builder">
+          <legend>בונה אקורדים (מוקטן, מוגדל ועוד)</legend>
+          <label class="group">תו <select id="root" class="nodirty" dir="ltr"></select></label>
+          <label class="group">סוג <select id="type" class="nodirty"></select></label>
+          <label class="group">בס <select id="bass" class="nodirty"></select></label>
+          <button type="button" id="build"></button>
+        </fieldset>
         <textarea id="body" rows="14" required spellcheck="false" placeholder="[Am]מילות השיר [G]כאן"></textarea>
         <details open>
           <summary>טרנספוזיציה ואקורדים</summary>
@@ -70,7 +77,7 @@
           <p class="muted">שדה ריק = החישוב האוטומטי (מוצג באפור).</p>
           <div id="manual" class="map"></div>
           <h3>אקורדים פשוטים</h3>
-          <p class="muted">ההחלפה בטון המקור. היא עוברת טרנספוזיציה יחד עם השיר. בטון שערכת ידנית, הגרסה הפשוטה נגזרת מהעריכה.</p>
+          <p class="muted">ההחלפה בטון המקור. היא עוברת טרנספוזיציה יחד עם השיר. בטון שערכת ידנית, הגרסה הפשוטה נגזרת מהעריכה. כדי להשמיט אקורד בכל השיר כתבו מקף (-). כדי להשמיט רק במקום מסוים כתבו בטקסט [~G].</p>
           <div id="simpleMap" class="map"></div>
         </details>
         <h2>תצוגה מקדימה</h2>
@@ -87,7 +94,7 @@
     </div>
     <p id="status" role="status"></p>
   </main>
-  <script src="assets/chords.js?v=4"></script>
-  <script src="assets/admin.js?v=4"></script>
+  <script src="assets/chords.js?v=6"></script>
+  <script src="assets/admin.js?v=6"></script>
 </body>
 </html>
