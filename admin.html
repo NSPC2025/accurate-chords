@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; style-src 'self' 'unsafe-inline'">
+  <title>ניהול שירים</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html">🎸 לאתר</a>
+    <nav><button type="button" id="logout" hidden>התנתקות</button></nav>
+  </header>
+  <main>
+    <form id="login" class="card">
+      <h1>כניסת מנהל</h1>
+      <label>שם משתמש ב-GitHub<input id="owner" required dir="ltr" autocomplete="username"></label>
+      <label>שם המאגר (repository)<input id="repo" required dir="ltr"></label>
+      <label>ענף (branch)<input id="branch" value="main" required dir="ltr"></label>
+      <label>Token אישי<input id="token" type="password" required dir="ltr" autocomplete="current-password"></label>
+      <label class="check"><input type="checkbox" id="remember"> זכור אותי במחשב הזה</label>
+      <button class="primary">כניסה</button>
+    </form>
+
+    <div id="panel" hidden>
+      <div class="row">
+        <select id="picker" aria-label="בחירת שיר"></select>
+        <button type="button" id="newBtn">+ שיר חדש</button>
+      </div>
+      <form id="editor" class="card">
+        <div class="grid">
+          <label>שם השיר<input id="title" required dir="auto"></label>
+          <label>אמן<input id="artist" dir="auto"></label>
+          <label>שפה<select id="lang"><option value="he">עברית</option><option value="en">English</option></select></label>
+          <label>סולם<input id="key" dir="ltr" placeholder="Am"></label>
+          <label>קאפו<input id="capo" type="number" min="0" max="11"></label>
+        </div>
+        <p class="muted">אפשר להדביק שיר שהאקורדים בו כתובים מעל המילים וללחוץ "המרה", או לעמוד במקום הרצוי בטקסט וללחוץ על אקורד. שורה שמסתיימת בנקודתיים (למשל "פזמון:") תוצג ככותרת.</p>
+        <div class="row">
+          <button type="button" id="convert">המרה: אקורדים מעל מילים</button>
+          <button type="button" id="undo" hidden>ביטול ההמרה</button>
+          <label class="check"><input type="checkbox" id="mirror" checked> קרא שורות אקורדים בעברית מימין לשמאל</label>
+        </div>
+        <div class="row" id="palette" dir="ltr"></div>
+        <div class="row">
+          <input id="custom" dir="ltr" placeholder="F#m7" aria-label="אקורד אחר" class="short">
+          <button type="button" id="insert">הוסף אקורד</button>
+        </div>
+        <textarea id="body" rows="14" required spellcheck="false" placeholder="[Am]מילות השיר [G]כאן"></textarea>
+        <h2>תצוגה מקדימה</h2>
+        <div id="preview" class="sheet"></div>
+        <div class="row">
+          <button class="primary" id="save">שמירה ופרסום</button>
+          <button type="button" id="delete" class="danger" hidden>מחיקת השיר</button>
+        </div>
+      </form>
+    </div>
+    <p id="status" role="status"></p>
+  </main>
+  <script src="assets/chords.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "demo-he",
+    "title": "שיר לדוגמה",
+    "artist": "הדגמה",
+    "lang": "he",
+    "key": "Am",
+    "capo": "",
+    "body": "פתיחה:\n[Am] [F] [C] [G]\n\nבית:\n[Am]בוקר חדש עולה [F]מעל העיר\n[C]ואני יושב ו[G]שר לי שיר"
+  },
+  {
+    "id": "demo-en",
+    "title": "Amazing Grace",
+    "artist": "Traditional",
+    "lang": "en",
+    "key": "G",
+    "capo": "",
+    "body": "Verse:\nA[G]mazing grace, how [C]sweet the [G]sound\nThat saved a wretch like [D]me\nI [G]once was lost, but [C]now am [G]found\nWas [Em]blind but [D]now I [G]see"
+  }
+]

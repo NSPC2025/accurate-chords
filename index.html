@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>האקורדים שלי</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#">🎸 <span id="siteTitle">האקורדים שלי</span></a>
+    <nav><button id="themeBtn" type="button" title="מצב כהה / בהיר">◐</button> <a href="admin.html">ניהול</a></nav>
+  </header>
+
+  <main>
+    <section id="listView">
+      <input id="search" type="search" placeholder="חיפוש שיר, אמן או מילים…" aria-label="חיפוש">
+      <div class="filters" id="filters">
+        <button type="button" data-lang="" class="active">הכול</button>
+        <button type="button" data-lang="he">עברית</button>
+        <button type="button" data-lang="en">English</button>
+      </div>
+      <ul id="songList" class="songs"></ul>
+      <p id="empty" class="muted" hidden>לא נמצאו שירים.</p>
+    </section>
+
+    <section id="songView" hidden>
+      <a href="#" class="back">→ לכל השירים</a>
+      <h1 id="songTitle" dir="auto"></h1>
+      <p id="songMeta" class="muted"></p>
+      <div class="toolbar">
+        <span class="group">טון
+          <button type="button" id="down">−</button>
+          <output id="steps">0</output>
+          <button type="button" id="up">+</button>
+        </span>
+        <span class="group">גופן
+          <button type="button" id="smaller">א−</button>
+          <button type="button" id="bigger">א+</button>
+        </span>
+        <button type="button" id="toggleChords">הסתר אקורדים</button>
+        <span class="group">
+          <button type="button" id="scrollBtn">▶ גלילה</button>
+          <input type="range" id="speed" min="1" max="10" value="3" aria-label="מהירות גלילה">
+        </span>
+        <button type="button" onclick="print()">הדפסה</button>
+      </div>
+      <div id="sheet" class="sheet"></div>
+    </section>
+  </main>
+
+  <script src="assets/chords.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
