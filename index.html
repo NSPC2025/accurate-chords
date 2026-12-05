@@ -3,17 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>האקורדים שלי</title>
+  <title>ChordBook</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Sora:wght@600;700&display=swap">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="#">🎸 <span id="siteTitle">האקורדים שלי</span></a>
-    <nav><button id="themeBtn" type="button" title="מצב כהה / בהיר">◐</button> <a href="admin.html">ניהול</a></nav>
+    <a class="brand" href="#"><img src="assets/logo.svg" alt="" width="34" height="34"><span class="wordmark" dir="ltr">Chord<b>Book</b></span></a>
+    <nav><button id="themeBtn" type="button" title="מצב כהה / בהיר">◐</button> <a class="navlink" href="admin.html">ניהול</a></nav>
   </header>
 
   <main>
     <section id="listView">
+      <div class="hero">
+        <h1>אקורדים לשירים בעברית ובאנגלית</h1>
+        <p>בוחרים שיר, מתאימים טון ומנגנים.</p>
+      </div>
       <input id="search" type="search" placeholder="חיפוש שיר, אמן או מילים…" aria-label="חיפוש">
       <div class="filters" id="filters">
         <button type="button" data-lang="" class="active">הכול</button>
@@ -49,6 +55,7 @@
       <div id="sheet" class="sheet"></div>
     </section>
   </main>
+  <footer dir="ltr">ChordBook</footer>
 
   <script src="assets/chords.js"></script>
   <script src="assets/app.js"></script>

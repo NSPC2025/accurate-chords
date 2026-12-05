@@ -28,7 +28,13 @@ function drawList() {
     a.href = '#song/' + encodeURIComponent(s.id);
     const t = document.createElement('strong'); t.textContent = s.title; t.dir = 'auto';
     const r = document.createElement('span'); r.textContent = s.artist || ''; r.dir = 'auto';
-    a.append(t, r); li.append(a);
+    const info = document.createElement('div'); info.className = 'info'; info.append(t, r);
+    const tags = document.createElement('div'); tags.className = 'tags'; tags.dir = 'ltr';
+    for (const text of [s.key, s.lang === 'en' ? 'EN' : 'עב']) {
+      if (!text) continue;
+      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = text; tags.append(tag);
+    }
+    a.append(info, tags); li.append(a);
     return li;
   }));
   $('empty').hidden = found.length > 0;
@@ -70,11 +76,11 @@ function route() {
     $('tone').replaceChildren(...tones().map(k => new Option(Chords.toneName(current, k), k)));
     $('songTitle').textContent = current.title;
     $('songMeta').textContent = [current.artist, current.key && `סולם: ${current.key}`, current.capo && `קאפו: ${current.capo}`].filter(Boolean).join(' · ');
-    document.title = current.title;
+    document.title = `${current.title} · ChordBook`;
     drawSong();
     scrollTo(0, 0);
   } else {
-    document.title = 'האקורדים שלי';
+    document.title = 'ChordBook';
     drawList();
   }
 }
