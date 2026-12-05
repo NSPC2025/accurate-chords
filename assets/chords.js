@@ -152,7 +152,35 @@ const Chords = (() => {
       }
       target.append(row);
     }
+    fit(target);
   }
 
-  return { transpose, simplify, resolve, list, norm, signed, toneName, order, isChordLine, fromPlain, render };
+  /* האקורדים מרחפים מעל המילים ולא מרחיבים אותן.
+     רווח נוסף רק כששני אקורדים עומדים להתנגש, או כשאקורד חורג מקצה השורה. */
+  function fit(target) {
+    const rtl = target.dir === 'rtl';
+    for (const row of target.querySelectorAll('.line.with-chords')) {
+      const chords = [...row.querySelectorAll('.chord:not(.none)')];
+      for (const c of chords) { c.parentNode.style.marginInlineStart = ''; c.parentNode.style.minWidth = ''; }
+      let prev = null;
+      for (const c of chords) {
+        if (!c.offsetWidth) continue; // מוסתר
+        let box = c.getBoundingClientRect();
+        if (prev) {
+          const p = prev.getBoundingClientRect();
+          const gap = parseFloat(getComputedStyle(c).fontSize) * 0.35;
+          const overlap = rtl ? box.right - (p.left - gap) : p.right + gap - box.left;
+          if (Math.abs(p.top - box.top) < 4 && overlap > 0) {
+            c.parentNode.style.marginInlineStart = overlap + 'px';
+            box = c.getBoundingClientRect();
+          }
+        }
+        const edge = row.getBoundingClientRect();
+        if (rtl ? box.left < edge.left - 1 : box.right > edge.right + 1) c.parentNode.style.minWidth = box.width + 'px';
+        prev = c;
+      }
+    }
+  }
+
+  return { fit, transpose, simplify, resolve, list, norm, signed, toneName, order, isChordLine, fromPlain, render };
 })();

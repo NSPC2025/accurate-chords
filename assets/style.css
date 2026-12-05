@@ -43,8 +43,12 @@ textarea { font-family:"Courier New",monospace; white-space:pre; resize:vertical
 .word { display:inline-block; white-space:nowrap; vertical-align:bottom; }
 .seg { display:inline-flex; flex-direction:column; align-items:flex-start; vertical-align:bottom; }
 .chord { color:var(--accent); font-weight:700; font-family:Arial,sans-serif; font-size:.9em; unicode-bidi:isolate; }
-.seg .chord { padding-inline-end:.35em; min-height:1.3em; align-self:flex-start; }
-.seg .chord.none { width:0; padding:0; overflow:hidden; }
+.seg { position:relative; padding-top:1.35em; }
+.seg .chord { position:absolute; top:0; line-height:1.3em; white-space:nowrap; }
+.sheet[dir=rtl] .seg .chord { right:0; }
+.sheet[dir=ltr] .seg .chord { left:0; }
+.seg .chord.none { display:none; }
+.no-chords .seg { padding-top:0; }
 .lyric { white-space:pre; }
 .chord-only { display:flex; flex-wrap:wrap; gap:1.2em; }
 .sheet[dir=rtl] .chord-only { justify-content:flex-end; }

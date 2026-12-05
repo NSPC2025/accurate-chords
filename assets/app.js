@@ -43,6 +43,7 @@ function drawList() {
 function drawSong() {
   Chords.render($('sheet'), current, steps, simple);
   $('sheet').style.fontSize = size + 'px';
+  Chords.fit($('sheet'));
   $('tone').value = steps;
   $('simpleBtn').classList.toggle('active', simple);
 }
@@ -110,9 +111,13 @@ $('bigger').onclick = () => { size = Math.min(32, size + 2); store.set('size', s
 $('smaller').onclick = () => { size = Math.max(12, size - 2); store.set('size', size); drawSong(); };
 $('toggleChords').onclick = e => {
   const off = $('sheet').classList.toggle('no-chords');
+  Chords.fit($('sheet'));
   e.target.textContent = off ? 'הצג אקורדים' : 'הסתר אקורדים';
 };
 addEventListener('hashchange', route);
+const refit = () => { if (current) Chords.fit($('sheet')); };
+addEventListener('resize', refit);
+document.fonts.addEventListener('loadingdone', refit);
 
 fetch('data/songs.json', { cache: 'no-cache' })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })

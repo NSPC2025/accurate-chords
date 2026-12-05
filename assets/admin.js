@@ -268,3 +268,7 @@ if (saved) {
     login();
   } catch {}
 }
+
+const refit = () => Chords.fit($('preview'));
+addEventListener('resize', refit);
+document.fonts.addEventListener('loadingdone', refit);
