@@ -155,13 +155,13 @@ const Chords = (() => {
     fit(target);
   }
 
-  /* האקורדים מרחפים מעל המילים ולא מרחיבים אותן.
-     רווח נוסף רק כששני אקורדים עומדים להתנגש, או כשאקורד חורג מקצה השורה. */
+  /* האקורדים מרחפים מעל המילים והטקסט לעולם לא זז.
+     כששני אקורדים עומדים להתנגש, האקורד השני מוזז מעט הצידה. */
   function fit(target) {
     const rtl = target.dir === 'rtl';
     for (const row of target.querySelectorAll('.line.with-chords')) {
       const chords = [...row.querySelectorAll('.chord:not(.none)')];
-      for (const c of chords) { c.parentNode.style.marginInlineStart = ''; c.parentNode.style.minWidth = ''; }
+      for (const c of chords) { c.style.transform = ''; c.parentNode.style.minWidth = ''; }
       let prev = null;
       for (const c of chords) {
         if (!c.offsetWidth) continue; // מוסתר
@@ -171,12 +171,14 @@ const Chords = (() => {
           const gap = parseFloat(getComputedStyle(c).fontSize) * 0.35;
           const overlap = rtl ? box.right - (p.left - gap) : p.right + gap - box.left;
           if (Math.abs(p.top - box.top) < 4 && overlap > 0) {
-            c.parentNode.style.marginInlineStart = overlap + 'px';
+            c.style.transform = `translateX(${rtl ? -overlap : overlap}px)`;
             box = c.getBoundingClientRect();
           }
         }
         const edge = row.getBoundingClientRect();
-        if (rtl ? box.left < edge.left - 1 : box.right > edge.right + 1) c.parentNode.style.minWidth = box.width + 'px';
+        // חריגה מקצה השורה: רק אז מרחיבים את המקום, כדי שהאקורד לא ייחתך
+        const out = rtl ? edge.left - box.left : box.right - edge.right;
+        if (out > 12) c.parentNode.style.minWidth = box.width + 'px';
         prev = c;
       }
     }
