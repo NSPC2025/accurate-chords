@@ -99,3 +99,4 @@ input[type=range],input[type=checkbox] { accent-color:var(--accent); }
 .card .builder label { margin:0; }
 #mark { display:inline-block; padding:6px 12px; user-select:none; touch-action:manipulation; }
 #langBtn { font-weight:700; min-width:2.8em; }
+#songMeta { display:flex; flex-wrap:wrap; gap:0 .6em; }

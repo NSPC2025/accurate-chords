@@ -92,7 +92,14 @@ function route() {
     steps = 0;
     $('tone').replaceChildren(...tones().map(k => new Option(Chords.toneName(current, k), k)));
     $('songTitle').textContent = current.title;
-    $('songMeta').textContent = [current.artist, current.key && `${I18n.t('סולם')}: ${current.key}`, current.capo && `${I18n.t('קאפו')}: ${current.capo}`, current.bpm && `BPM: ${current.bpm}`].filter(Boolean).join(' · ');
+    // כל פריט בתיבה מבודדת (bdi), כדי שעברית ואנגלית באותה שורה לא יסתדרו מחדש
+    $('songMeta').replaceChildren(...[current.artist, current.key && `${I18n.t('סולם')}: ${current.key}`, current.capo && `${I18n.t('קאפו')}: ${current.capo}`, current.bpm && `BPM: ${current.bpm}`]
+      .filter(Boolean).flatMap((text, i) => {
+        const b = document.createElement('bdi'); b.textContent = text;
+        if (!i) return [b];
+        const sep = document.createElement('span'); sep.textContent = '·'; sep.setAttribute('aria-hidden', 'true');
+        return [sep, b];
+      }));
     $('metroBtn').hidden = !(Number(current.bpm) > 0);
     document.title = `${current.title} · ChordBook`;
     drawSong();
