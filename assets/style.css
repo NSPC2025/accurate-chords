@@ -108,3 +108,5 @@ input[type=range],input[type=checkbox] { accent-color:var(--accent); }
 .trackrow input[type=range] { width:38%; max-width:220px; }
 .tracks .trackrow input:not([type=range]):not([type=checkbox]) { flex:1; min-width:0; }
 .tracks small { color:var(--muted); direction:ltr; max-width:35%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#trackStatus { font-weight:600; margin:4px 0 0; overflow-wrap:anywhere; }
+#trackStatus.bad { color:#d33; }

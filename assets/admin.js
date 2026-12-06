@@ -26,15 +26,17 @@ async function api(url, options = {}) {
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28'
     }
-  });
+  }).catch(() => { throw new Error(I18n.t('החיבור ל-GitHub נכשל. בדקו את החיבור לאינטרנט, או נסו קובץ קטן יותר.')); });
   if (!r.ok) {
+    const detail = (await r.clone().json().catch(() => ({}))).message;
     const hints = {
       401: I18n.t('ה-Token שגוי או שפג תוקפו.'),
       403: I18n.t('אין הרשאה. ודאו של-Token יש Contents: Read and write.'),
       404: I18n.t('לא נמצא. בדקו שם משתמש, מאגר, ענף והרשאות ה-Token.'),
       409: I18n.t('הקובץ השתנה בינתיים. נסו לשמור שוב.')
     };
-    throw new Error(hints[r.status] || I18n.t('שגיאת GitHub ({code})', { code: r.status }));
+    const base = hints[r.status] || I18n.t('שגיאת GitHub ({code})', { code: r.status });
+    throw new Error(base + (hints[r.status] && detail ? ` [${r.status}: ${detail}]` : detail ? ': ' + detail : ''));
   }
   return r.json();
 }
@@ -337,22 +339,25 @@ async function removeFiles(paths) {
   }
 }
 
+const trackMsg = (msg, bad) => { $('trackStatus').textContent = msg; $('trackStatus').className = bad ? 'bad' : ''; status(msg, bad); };
+
 $('trackFile').onchange = async () => {
   const f = $('trackFile').files[0];
   if (!f) return;
   const ext = f.name.split('.').pop().toLowerCase();
   const reset = () => { $('trackFile').value = ''; };
-  if (!AUDIO_EXT.includes(ext)) { status(I18n.t('סוג הקובץ לא נתמך. השתמשו ב-mp3, m4a, ogg או wav.'), true); reset(); return; }
-  if (f.size > MAX_MB * 1024 * 1024) { status(I18n.t('הקובץ גדול מדי (עד {mb} MB).', { mb: MAX_MB }), true); reset(); return; }
+  if (!AUDIO_EXT.includes(ext)) { trackMsg(I18n.t('סוג הקובץ לא נתמך. השתמשו ב-mp3, m4a, ogg או wav.'), true); reset(); return; }
+  if (f.size > MAX_MB * 1024 * 1024) { trackMsg(I18n.t('הקובץ גדול מדי (עד {mb} MB).', { mb: MAX_MB }), true); reset(); return; }
   const base = f.name.replace(/\.[^.]+$/, '');
   const name = $('trackName').value.trim() || base;
   const path = `audio/${songId()}/${Date.now().toString(36)}-${slug(base)}.${ext}`;
-  busy(true); status(I18n.t('מעלה…'));
+  const mb = (f.size / 1048576).toFixed(1);
+  busy(true); trackMsg(`${I18n.t('מעלה…')} ${f.name} (${mb} MB)`);
   try {
     await api(`contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: `Add track: ${name}`, branch: cfg.branch, content: await toBase64(f) }) });
     opts.tracks.push({ name, file: path });
     dirty = true; $('trackName').value = ''; drawTracks();
-    status(I18n.t('הקובץ הועלה ✓ זכרו ללחוץ "שמירה ופרסום".'));
-  } catch (e) { status(e.message, true); }
+    trackMsg(`${f.name} — ${I18n.t('הקובץ הועלה ✓ זכרו ללחוץ "שמירה ופרסום".')}`);
+  } catch (e) { trackMsg(`${f.name} — ${e.message}`, true); }
   reset(); busy(false);
 };

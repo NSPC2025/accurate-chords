@@ -94,6 +94,7 @@ const I18n = (() => {
     'סוג הקובץ לא נתמך. השתמשו ב-mp3, m4a, ogg או wav.': 'Unsupported file type. Use mp3, m4a, ogg or wav.',
     'הקובץ גדול מדי (עד {mb} MB).': 'The file is too large (up to {mb} MB).',
     'הקובץ הועלה ✓ זכרו ללחוץ "שמירה ופרסום".': 'File uploaded ✓ Remember to press "Save and publish".',
+    'החיבור ל-GitHub נכשל. בדקו את החיבור לאינטרנט, או נסו קובץ קטן יותר.': 'The connection to GitHub failed. Check your internet connection, or try a smaller file.',
     // הודעות דינמיות
     'ה-Token שגוי או שפג תוקפו.': 'The token is wrong or has expired.',
     'אין הרשאה. ודאו של-Token יש Contents: Read and write.': 'No permission. Make sure the token has Contents: Read and write.',
