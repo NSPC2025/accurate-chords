@@ -25,12 +25,12 @@ async function api(url, options = {}) {
   });
   if (!r.ok) {
     const hints = {
-      401: 'ה-Token שגוי או שפג תוקפו.',
-      403: 'אין הרשאה. ודאו של-Token יש Contents: Read and write.',
-      404: 'לא נמצא. בדקו שם משתמש, מאגר, ענף והרשאות ה-Token.',
-      409: 'הקובץ השתנה בינתיים. נסו לשמור שוב.'
+      401: I18n.t('ה-Token שגוי או שפג תוקפו.'),
+      403: I18n.t('אין הרשאה. ודאו של-Token יש Contents: Read and write.'),
+      404: I18n.t('לא נמצא. בדקו שם משתמש, מאגר, ענף והרשאות ה-Token.'),
+      409: I18n.t('הקובץ השתנה בינתיים. נסו לשמור שוב.')
     };
-    throw new Error(hints[r.status] || `שגיאת GitHub (${r.status})`);
+    throw new Error(hints[r.status] || I18n.t('שגיאת GitHub ({code})', { code: r.status }));
   }
   return r.json();
 }
@@ -61,7 +61,7 @@ async function commit(change, message) {
 }
 
 function fillPicker() {
-  const first = new Option('— בחירת שיר לעריכה —', '');
+  const first = new Option(I18n.t('— בחירת שיר לעריכה —'), '');
   const rest = [...songs].sort((a, b) => a.title.localeCompare(b.title, 'he'))
     .map(s => new Option(s.artist ? `${s.title} – ${s.artist}` : s.title, s.id));
   $('picker').replaceChildren(first, ...rest);
@@ -90,7 +90,7 @@ function mapRows(target, chords, values, suggest) {
     row.append(name, input);
     return row;
   }));
-  if (!chords.length) target.textContent = 'עדיין אין אקורדים בשיר.';
+  if (!chords.length) target.textContent = I18n.t('עדיין אין אקורדים בשיר.');
 }
 
 function fillTones(song) {
@@ -146,7 +146,7 @@ function cleanOptions(body) {
 
 function open(song) {
   editingId = song ? song.id : null;
-  for (const f of ['title', 'artist', 'key', 'capo', 'body']) $(f).value = song?.[f] ?? '';
+  for (const f of ['title', 'artist', 'key', 'capo', 'bpm', 'body']) $(f).value = song?.[f] ?? '';
   $('lang').value = song?.lang || 'he';
   $('accidental').value = song?.accidental || '';
   opts = structuredClone({
@@ -163,10 +163,10 @@ function open(song) {
   preview();
 }
 
-const canLeave = () => !dirty || confirm('יש שינויים שלא נשמרו. להמשיך בלי לשמור?');
+const canLeave = () => !dirty || confirm(I18n.t('יש שינויים שלא נשמרו. להמשיך בלי לשמור?'));
 
 async function login() {
-  status('מתחבר…');
+  status(I18n.t('מתחבר…'));
   try {
     songs = (await load()).list;
     const saved = JSON.stringify(cfg);
@@ -225,28 +225,28 @@ function busy(on) { $('save').disabled = $('delete').disabled = $('picker').disa
 $('editor').onsubmit = async e => {
   e.preventDefault();
   const song = { id: editingId || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}` };
-  for (const f of ['title', 'artist', 'lang', 'key', 'capo']) song[f] = $(f).value.trim();
+  for (const f of ['title', 'artist', 'lang', 'key', 'capo', 'bpm']) song[f] = $(f).value.trim();
   song.body = $('body').value.replace(/\r/g, '');
   song.accidental = $('accidental').value;
   Object.assign(song, cleanOptions(song.body));
-  if (!opts.tones.length) { status('סמנו לפחות טון אחד, או לחצו "סמן הכול".', true); return; }
+  if (!opts.tones.length) { status(I18n.t('סמנו לפחות טון אחד, או לחצו "סמן הכול".'), true); return; }
   song.updated = new Date().toISOString();
-  busy(true); status('שומר…');
+  busy(true); status(I18n.t('שומר…'));
   try {
     await commit(list => [...list.filter(s => s.id !== song.id), song], `Save song: ${song.title}`);
     editingId = song.id; dirty = false; $('delete').hidden = false; fillPicker();
-    status('נשמר ✓ האתר יתעדכן תוך דקה או שתיים.');
+    status(I18n.t('נשמר ✓ האתר יתעדכן תוך דקה או שתיים.'));
   } catch (err) { status(err.message, true); }
   busy(false);
 };
 
 $('delete').onclick = async () => {
   const song = songs.find(s => s.id === editingId);
-  if (!song || !confirm(`למחוק את "${song.title}"?`)) return;
-  busy(true); status('מוחק…');
+  if (!song || !confirm(I18n.t('למחוק את "{title}"?', { title: song.title }))) return;
+  busy(true); status(I18n.t('מוחק…'));
   try {
     await commit(list => list.filter(s => s.id !== song.id), `Delete song: ${song.title}`);
-    editingId = null; fillPicker(); open(null); status('השיר נמחק ✓');
+    editingId = null; fillPicker(); open(null); status(I18n.t('השיר נמחק ✓'));
   } catch (err) { status(err.message, true); }
   busy(false);
 };
@@ -280,10 +280,13 @@ const TYPES = [['','מז׳ור'],['m','מינור m'],['7','7'],['maj7','maj7'],
   ['aug7','מוגדל aug7'],['7#5','7#5'],['7b5','7b5'],['7b9','7b9'],['7#9','7#9'],['mmaj7','mmaj7'],['sus2','sus2'],['sus4','sus4'],
   ['7sus4','7sus4'],['6','6'],['m6','m6'],['9','9'],['m9','m9'],['maj9','maj9'],['add9','add9'],['11','11'],['13','13'],['5','5']];
 $('root').append(...NOTES.map(n => new Option(n, n)));
-$('type').append(...TYPES.map(([v, t]) => new Option(t, v)));
-$('bass').append(new Option('ללא', ''), ...NOTES.map(n => new Option(n, n)));
+$('type').append(...TYPES.map(([v, label]) => new Option(I18n.t(label), v)));
+$('bass').append(new Option(I18n.t('ללא'), ''), ...NOTES.map(n => new Option(n, n)));
 const built = () => $('root').value + $('type').value + ($('bass').value ? '/' + $('bass').value : '');
-const showBuilt = () => { $('build').textContent = 'הוסף ' + built(); };
+const showBuilt = () => { $('build').textContent = I18n.t('הוסף') + ' ' + built(); };
 for (const id of ['root', 'type', 'bass']) $(id).addEventListener('change', showBuilt);
 $('build').onclick = () => insertChord(built());
 showBuilt();
+
+/* החלפת שפת הממשק מבקשת אישור אם יש שינויים שלא נשמרו */
+window.beforeLangSwitch = () => { if (!canLeave()) return false; dirty = false; };

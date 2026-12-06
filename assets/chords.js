@@ -44,7 +44,7 @@ const Chords = (() => {
   /* שם הטון לתצוגה: "+2 (Bm)" */
   function toneName(song, k) {
     const s = signed(k);
-    const label = k ? (s > 0 ? '+' + s : String(s)) : 'מקור';
+    const label = k ? (s > 0 ? '+' + s : String(s)) : I18n.t('מקור');
     return song.key ? `${label} (${transpose(song.key, s, song.accidental)})` : label;
   }
   const order = [7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6]; // מ-5- עד 6+

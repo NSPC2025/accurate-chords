@@ -30,7 +30,7 @@ function drawList() {
     const r = document.createElement('span'); r.textContent = s.artist || ''; r.dir = 'auto';
     const info = document.createElement('div'); info.className = 'info'; info.append(t, r);
     const tags = document.createElement('div'); tags.className = 'tags'; tags.dir = 'ltr';
-    for (const text of [s.key, s.lang === 'en' ? 'EN' : 'עב']) {
+    for (const text of [s.key, s.lang === 'en' ? 'EN' : I18n.t('עב')]) {
       if (!text) continue;
       const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = text; tags.append(tag);
     }
@@ -50,12 +50,12 @@ function drawSong() {
 
 function stopScroll() {
   cancelAnimationFrame(timer); timer = null;
-  $('scrollBtn').textContent = '▶ גלילה';
+  $('scrollBtn').textContent = I18n.t('▶ גלילה');
 }
 
 $('scrollBtn').onclick = () => {
   if (timer) return stopScroll();
-  $('scrollBtn').textContent = '⏸ עצור';
+  $('scrollBtn').textContent = I18n.t('⏸ עצור');
   let prev = performance.now(), acc = 0;
   const tick = now => {
     acc += (now - prev) / 1000 * $('speed').value * 8; prev = now;
@@ -66,8 +66,24 @@ $('scrollBtn').onclick = () => {
   timer = requestAnimationFrame(tick);
 };
 
+/* מטרונום פשוט לפי ה-BPM של השיר */
+let metro = null, audio = null;
+function stopMetro() { clearInterval(metro); metro = null; $('metroBtn').classList.remove('active'); }
+function tick() {
+  const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;
+  o.frequency.value = 1000;
+  g.gain.setValueAtTime(.3, now); g.gain.exponentialRampToValueAtTime(.001, now + .05);
+  o.connect(g); g.connect(audio.destination); o.start(now); o.stop(now + .06);
+}
+$('metroBtn').onclick = () => {
+  if (metro) return stopMetro();
+  try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch { return; }
+  tick(); metro = setInterval(tick, 60000 / Number(current.bpm));
+  $('metroBtn').classList.add('active');
+};
+
 function route() {
-  stopScroll();
+  stopScroll(); stopMetro();
   const m = location.hash.match(/^#song\/(.+)$/);
   current = m ? songs.find(s => s.id === decodeURIComponent(m[1])) : null;
   $('listView').hidden = !!current;
@@ -76,7 +92,8 @@ function route() {
     steps = 0;
     $('tone').replaceChildren(...tones().map(k => new Option(Chords.toneName(current, k), k)));
     $('songTitle').textContent = current.title;
-    $('songMeta').textContent = [current.artist, current.key && `סולם: ${current.key}`, current.capo && `קאפו: ${current.capo}`].filter(Boolean).join(' · ');
+    $('songMeta').textContent = [current.artist, current.key && `${I18n.t('סולם')}: ${current.key}`, current.capo && `${I18n.t('קאפו')}: ${current.capo}`, current.bpm && `BPM: ${current.bpm}`].filter(Boolean).join(' · ');
+    $('metroBtn').hidden = !(Number(current.bpm) > 0);
     document.title = `${current.title} · ChordBook`;
     drawSong();
     scrollTo(0, 0);
@@ -112,7 +129,7 @@ $('smaller').onclick = () => { size = Math.max(12, size - 2); store.set('size', 
 $('toggleChords').onclick = e => {
   const off = $('sheet').classList.toggle('no-chords');
   Chords.fit($('sheet'));
-  e.target.textContent = off ? 'הצג אקורדים' : 'הסתר אקורדים';
+  e.target.textContent = I18n.t(off ? 'הצג אקורדים' : 'הסתר אקורדים');
 };
 addEventListener('hashchange', route);
 const refit = () => { if (current) Chords.fit($('sheet')); };
@@ -122,7 +139,7 @@ document.fonts.addEventListener('loadingdone', refit);
 fetch('data/songs.json', { cache: 'no-cache' })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(data => { songs = data; route(); })
-  .catch(() => { $('empty').hidden = false; $('empty').textContent = 'טעינת השירים נכשלה. יש לפתוח את האתר דרך GitHub Pages או שרת מקומי.'; });
+  .catch(() => { $('empty').hidden = false; $('empty').textContent = I18n.t('טעינת השירים נכשלה. יש לפתוח את האתר דרך GitHub Pages או שרת מקומי.'); });
 
 /* כניסה נסתרת לניהול: 5 לחיצות מהירות על השם בתחתית העמוד */
 let taps = 0, tapTimer = null;

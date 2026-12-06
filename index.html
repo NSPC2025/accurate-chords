@@ -6,12 +6,12 @@
   <title>ChordBook</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Sora:wght@600;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=7">
+  <link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body>
   <header class="top">
     <a class="brand" href="#"><img src="assets/logo.svg" alt="" width="34" height="34"><span class="wordmark" dir="ltr">Chord<b>Book</b></span></a>
-    <nav><button id="themeBtn" type="button" title="מצב כהה / בהיר">◐</button></nav>
+    <nav><button id="langBtn" type="button"></button> <button id="themeBtn" type="button" title="מצב כהה / בהיר">◐</button></nav>
   </header>
 
   <main>
@@ -46,6 +46,7 @@
         </span>
         <button type="button" id="toggleChords">הסתר אקורדים</button>
         <button type="button" id="simpleBtn">אקורדים פשוטים</button>
+        <button type="button" id="metroBtn" hidden>♩ מטרונום</button>
         <span class="group">
           <button type="button" id="scrollBtn">▶ גלילה</button>
           <label class="group">מהירות <input type="range" id="speed" min="1" max="10" value="3"></label>
@@ -57,7 +58,8 @@
   </main>
   <footer dir="ltr"><span id="mark">ChordBook</span></footer>
 
-  <script src="assets/chords.js?v=7"></script>
-  <script src="assets/app.js?v=7"></script>
+  <script src="assets/i18n.js?v=8"></script>
+  <script src="assets/chords.js?v=8"></script>
+  <script src="assets/app.js?v=8"></script>
 </body>
 </html>
