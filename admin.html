@@ -8,7 +8,7 @@
   <title>ChordBook · ניהול</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Sora:wght@600;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=10">
+  <link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body>
   <header class="top">
@@ -81,6 +81,15 @@
           <p class="muted">ההחלפה בטון המקור. היא עוברת טרנספוזיציה יחד עם השיר. בטון שערכת ידנית, הגרסה הפשוטה נגזרת מהעריכה. כדי להשמיט אקורד בכל השיר כתבו מקף (-). כדי להשמיט רק במקום מסוים כתבו בטקסט [~G].</p>
           <div id="simpleMap" class="map"></div>
         </details>
+        <details open>
+          <summary>פלייבקים (קבצי שמע)</summary>
+          <p class="muted">מעלים קובץ לכל כלי (למשל "תופים" או "גיטרה בס"). הגולש יכול להשתיק או להנמיך כל כלי בנפרד. הקבצים מתנגנים יחד, ולכן כדאי שיהיו באותו אורך ובאותה נקודת התחלה. פורמטים: mp3, m4a, ogg, wav. עד 25MB לקובץ.</p>
+          <div id="trackList" class="tracks"></div>
+          <div class="row">
+            <label class="group">שם הכלי <input id="trackName" class="nodirty" placeholder="גיטרה בס"></label>
+            <input type="file" id="trackFile" class="nodirty" aria-label="קובץ שמע" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav">
+          </div>
+        </details>
         <h2>תצוגה מקדימה</h2>
         <div class="row">
           <label class="group">טון <select id="previewTone" class="nodirty"></select></label>
@@ -95,8 +104,8 @@
     </div>
     <p id="status" role="status"></p>
   </main>
-  <script src="assets/i18n.js?v=10"></script>
-  <script src="assets/chords.js?v=10"></script>
-  <script src="assets/admin.js?v=10"></script>
+  <script src="assets/i18n.js?v=11"></script>
+  <script src="assets/chords.js?v=11"></script>
+  <script src="assets/admin.js?v=11"></script>
 </body>
 </html>
