@@ -26,6 +26,12 @@
       "F#m/C#": "-",
       "C°7": "Am"
     },
-    "updated": "2026-12-06T16:08:24.065Z"
+    "tracks": [
+      {
+        "name": "קול ראשי",
+        "file": "audio/mxb0qgb2-v0d1/mxcgixqc-shlomo.mp3"
+      }
+    ],
+    "updated": "2026-12-06T23:13:51.920Z"
   }
 ]
