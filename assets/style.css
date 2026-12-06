@@ -97,3 +97,4 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:20px; 
 input[type=range],input[type=checkbox] { accent-color:var(--accent); }
 .builder { display:flex; flex-wrap:wrap; gap:8px; align-items:center; border:1px solid var(--line); border-radius:10px; margin:0 0 12px; }
 .card .builder label { margin:0; }
+#mark { display:inline-block; padding:6px 12px; user-select:none; touch-action:manipulation; }

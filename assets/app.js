@@ -123,3 +123,11 @@ fetch('data/songs.json', { cache: 'no-cache' })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(data => { songs = data; route(); })
   .catch(() => { $('empty').hidden = false; $('empty').textContent = 'טעינת השירים נכשלה. יש לפתוח את האתר דרך GitHub Pages או שרת מקומי.'; });
+
+/* כניסה נסתרת לניהול: 5 לחיצות מהירות על השם בתחתית העמוד */
+let taps = 0, tapTimer = null;
+$('mark').onclick = () => {
+  clearTimeout(tapTimer);
+  if (++taps === 5) { taps = 0; location.href = 'admin.html'; return; }
+  tapTimer = setTimeout(() => { taps = 0; }, 800);
+};
