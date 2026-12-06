@@ -82,74 +82,117 @@ $('metroBtn').onclick = () => {
   $('metroBtn').classList.add('active');
 };
 
-/* פלייבקים: כמה קבצי שמע מסונכרנים. הקובץ הראשון קובע את הזמן, והשאר מתיישרים אליו. */
-let tracks = [], syncTimer = null;
+/* פלייבקים ב-Web Audio: כל הכלים מתחילים באותו רגע בדיוק, ולכן אין סחף בין הקבצים.
+   המחיר: הקבצים נטענים לזיכרון, ושינוי מהירות משנה גם את הגובה (כמו קלטת). */
+let tracks = [], ctx = null, loaded = null, loading = false, playing = false;
+let offset = 0, startedAt = 0, rate = 1, session = 0, uiTimer = null;
 const fmt = s => Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
-const master = () => tracks[0]?.audio;
+const duration = () => Math.max(0, ...tracks.map(t => t.buffer?.duration || 0));
+const position = () => playing ? Math.min(duration(), Math.max(0, offset + (ctx.currentTime - startedAt) * rate)) : offset;
+const applyGain = t => { if (t.gain) t.gain.gain.value = t.on ? t.vol : 0; };
 
 function paintTime() {
-  const m = master(); if (!m) return;
-  const d = m.duration;
-  $('time').textContent = `${fmt(m.currentTime)} / ${fmt(d)}`;
-  if (Number.isFinite(d) && d > 0 && document.activeElement !== $('seek')) $('seek').value = Math.round(m.currentTime / d * 1000);
+  const d = duration();
+  $('time').textContent = `${fmt(position())} / ${fmt(d)}`;
+  if (d > 0 && document.activeElement !== $('seek')) $('seek').value = Math.round(position() / d * 1000);
+}
+function stopSources() {
+  for (const t of tracks) { try { t.src?.stop(); } catch {} t.src = null; }
+}
+function startSources() {
+  stopSources();
+  const when = ctx.currentTime + 0.08; // אותו זמן התחלה לכל הכלים
+  for (const t of tracks) {
+    if (!t.buffer || offset >= t.buffer.duration) continue;
+    const src = ctx.createBufferSource();
+    src.buffer = t.buffer; src.playbackRate.value = rate;
+    src.connect(t.gain); src.start(when, offset); t.src = src;
+  }
+  startedAt = when; playing = true;
 }
 function pauseAll() {
-  clearInterval(syncTimer); syncTimer = null;
-  tracks.forEach(t => t.audio.pause());
+  if (playing) offset = position();
+  playing = false; stopSources();
+  clearInterval(uiTimer); uiTimer = null;
   $('playBtn').textContent = I18n.t('▶ נגן');
+  paintTime();
 }
 function destroyPlayer() {
-  pauseAll();
-  tracks.forEach(t => { t.audio.removeAttribute('src'); t.audio.load(); });
-  tracks = [];
+  session++; pauseAll();
+  tracks.forEach(t => { try { t.gain?.disconnect(); } catch {} t.buffer = null; });
+  tracks = []; loaded = null; loading = false; offset = 0;
   $('player').hidden = true; $('trackRows').replaceChildren();
-  $('seek').value = 0; $('time').textContent = '0:00 / 0:00'; $('rate').value = '1';
+  $('seek').value = 0; $('time').textContent = '0:00 / 0:00'; $('rate').value = '1'; rate = 1;
 }
 function setupPlayer() {
   const list = current.tracks || [];
   $('player').hidden = !list.length;
-  tracks = list.map(t => {
-    const audio = new Audio();
-    audio.preload = 'metadata';
-    audio.preservesPitch = audio.webkitPreservesPitch = true;
-    audio.src = encodeURI(t.file);
-    return { ...t, audio };
-  });
+  tracks = list.map(t => ({ ...t, on: true, vol: 1, buffer: null, gain: null, src: null }));
   $('trackRows').replaceChildren(...tracks.map(t => {
     const row = document.createElement('div'); row.className = 'trackrow';
     const label = document.createElement('label'); label.className = 'check';
     const on = document.createElement('input'); on.type = 'checkbox'; on.checked = true;
-    on.onchange = () => { t.audio.muted = !on.checked; };
+    on.onchange = () => { t.on = on.checked; applyGain(t); };
     const name = document.createElement('bdi'); name.textContent = t.name;
     label.append(on, name);
     const vol = document.createElement('input'); vol.type = 'range'; vol.min = 0; vol.max = 1; vol.step = 0.05; vol.value = 1;
     vol.setAttribute('aria-label', I18n.t('עוצמה'));
-    vol.oninput = () => { t.audio.volume = Number(vol.value); };
+    vol.oninput = () => { t.vol = Number(vol.value); applyGain(t); };
     row.append(label, vol);
     return row;
   }));
-  if (tracks.length) {
-    for (const ev of ['loadedmetadata', 'timeupdate']) master().addEventListener(ev, paintTime);
-    master().addEventListener('ended', () => { pauseAll(); tracks.forEach(t => { t.audio.currentTime = 0; }); paintTime(); });
-  }
+}
+async function loadTracks() {
+  if (loaded) return loaded;
+  const mine = session;
+  loaded = Promise.all(tracks.map(async t => {
+    const res = await fetch(encodeURI(t.file));
+    if (!res.ok) throw new Error(t.file);
+    const data = await res.arrayBuffer();
+    const buffer = await ctx.decodeAudioData(data);
+    if (mine === session) t.buffer = buffer;
+  }));
+  return loaded;
 }
 $('playBtn').onclick = async () => {
-  const m = master(); if (!m) return;
-  if (!m.paused) return pauseAll();
-  tracks.slice(1).forEach(t => { t.audio.currentTime = m.currentTime; });
+  if (!tracks.length || loading) return;
+  if (playing) return pauseAll();
+  // חייב להתחיל בתוך הלחיצה עצמה, אחרת דפדפני נייד חוסמים את השמע
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  if (!ctx) {
+    try { ctx = new AudioContext({ sampleRate: 32000 }); } catch { ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+  }
+  ctx.resume();
+  const mine = session;
+  loading = true; $('time').textContent = I18n.t('טוען…');
+  try { await loadTracks(); }
+  catch { loaded = null; loading = false; $('time').textContent = I18n.t('טעינת הפלייבק נכשלה. בדקו שהקבצים קיימים.'); return; }
+  loading = false;
+  if (mine !== session) return;
+  for (const t of tracks) {
+    if (!t.gain) { t.gain = ctx.createGain(); t.gain.connect(ctx.destination); }
+    applyGain(t);
+  }
+  if (offset >= duration() - 0.05) offset = 0;
+  startSources();
   $('playBtn').textContent = I18n.t('⏸ השהה');
-  await Promise.all(tracks.map(t => t.audio.play().catch(() => {})));
-  clearInterval(syncTimer);
-  syncTimer = setInterval(() => {
-    tracks.slice(1).forEach(t => { if (Math.abs(t.audio.currentTime - m.currentTime) > 0.15) t.audio.currentTime = m.currentTime; });
-  }, 300);
+  clearInterval(uiTimer);
+  uiTimer = setInterval(() => {
+    paintTime();
+    if (position() >= duration() - 0.02) { offset = 0; pauseAll(); }
+  }, 200);
 };
 $('seek').oninput = () => {
-  const d = master()?.duration; if (!Number.isFinite(d)) return;
-  tracks.forEach(t => { t.audio.currentTime = $('seek').value / 1000 * d; });
+  const d = duration(); if (!d) return;
+  offset = $('seek').value / 1000 * d;
+  if (playing) startSources();
   paintTime();
 };
-$('rate').onchange = () => tracks.forEach(t => { t.audio.playbackRate = Number($('rate').value); });
+$('rate').onchange = () => {
+  if (playing) offset = position();
+  rate = Number($('rate').value);
+  if (playing) startSources();
+};
 
 function route() {
   stopScroll(); stopMetro(); destroyPlayer();

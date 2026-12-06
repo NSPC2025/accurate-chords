@@ -80,7 +80,9 @@ const I18n = (() => {
     '▶ נגן': '▶ Play',
     '⏸ השהה': '⏸ Pause',
     'מיקום': 'Position',
-    'מהירות נגינה': 'Playback speed',
+    'מהירות נגינה (משנה גם את הגובה)': 'Speed (also changes pitch)',
+    'טוען…': 'Loading…',
+    'טעינת הפלייבק נכשלה. בדקו שהקבצים קיימים.': 'Failed to load the backing tracks. Check that the files exist.',
     'עוצמה': 'Volume',
     'פלייבקים (קבצי שמע)': 'Backing tracks (audio files)',
     'מעלים קובץ לכל כלי (למשל "תופים" או "גיטרה בס"). הגולש יכול להשתיק או להנמיך כל כלי בנפרד. הקבצים מתנגנים יחד, ולכן כדאי שיהיו באותו אורך ובאותה נקודת התחלה. פורמטים: mp3, m4a, ogg, wav. עד 25MB לקובץ.':
