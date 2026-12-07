@@ -6,7 +6,7 @@
   <title>ChordBook</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Sora:wght@600;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=14">
+  <link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body>
   <header class="top">
@@ -53,29 +53,24 @@
         </span>
         <button type="button" onclick="print()">הדפסה</button>
       </div>
+      <div id="sheet" class="sheet"></div>
       <div id="player" class="player" hidden>
-        <div class="row">
-          <strong>פלייבק</strong>
-          <button type="button" id="playBtn">▶ נגן</button>
+        <div class="transport">
+          <button type="button" id="playBtn" class="round" aria-label="נגן">▶</button>
           <input type="range" id="seek" min="0" max="1000" value="0" aria-label="מיקום">
           <output id="time" dir="ltr">0:00 / 0:00</output>
-          <label class="group">מהירות נגינה (משנה גם את הגובה)
-            <select id="rate" dir="ltr">
-              <option value="0.5">0.5x</option><option value="0.6">0.6x</option><option value="0.7">0.7x</option>
-              <option value="0.8">0.8x</option><option value="0.9">0.9x</option><option value="1" selected>1x</option>
-              <option value="1.1">1.1x</option><option value="1.25">1.25x</option>
-            </select>
-          </label>
+          <button type="button" id="mixBtn" aria-expanded="false" aria-controls="mixer">מיקסר</button>
         </div>
-        <div id="trackRows"></div>
+        <div id="mixer" class="mixer" hidden>
+          <div id="trackRows" class="strips"></div>
+        </div>
       </div>
-      <div id="sheet" class="sheet"></div>
     </section>
   </main>
   <footer dir="ltr"><span id="mark">ChordBook</span></footer>
 
-  <script src="assets/i18n.js?v=14"></script>
-  <script src="assets/chords.js?v=14"></script>
-  <script src="assets/app.js?v=14"></script>
+  <script src="assets/i18n.js?v=15"></script>
+  <script src="assets/chords.js?v=15"></script>
+  <script src="assets/app.js?v=15"></script>
 </body>
 </html>
