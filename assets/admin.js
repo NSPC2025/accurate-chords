@@ -2,9 +2,9 @@
 const $ = id => document.getElementById(id);
 const PATH = 'data/songs.json';
 let cfg = null, songs = [], editingId = null, beforeConvert = null, dirty = false;
-let opts = { tones: [], overrides: {}, simple: {}, tracks: [] }, signature = '';
+let opts = { tones: [], overrides: {}, simple: {}, tracks: [], parts: [] }, signature = '';
 let draftId = null, savedFiles = new Set();
-const MAX_MB = 25, AUDIO_EXT = ['mp3', 'm4a', 'aac', 'ogg', 'opus', 'wav'];
+const MAX_MB = 25, AUDIO_EXT = ['mp3', 'm4a', 'aac', 'ogg', 'opus', 'wav'], SCORE_EXT = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'svg'];
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 const songId = () => editingId || draftId;
 const ALL = Chords.order.filter(k => k);
@@ -159,11 +159,12 @@ function open(song) {
     tones: song?.tones?.length ? song.tones : ALL,
     overrides: song?.overrides || {},
     simple: song?.simple || {},
-    tracks: song?.tracks || []
+    tracks: song?.tracks || [],
+    parts: song?.parts || []
   });
   draftId = song ? null : newId();
-  savedFiles = new Set(opts.tracks.map(t => t.file));
-  drawTracks();
+  savedFiles = new Set([...opts.tracks, ...opts.parts].map(t => t.file));
+  drawTracks(); drawParts();
   signature = ''; delete $('tones').dataset.sig;
   $('editTone').value = '1'; $('previewTone').value = '0'; $('previewSimple').checked = false;
   $('delete').hidden = !song;
@@ -230,7 +231,7 @@ for (const c of ['C','D','E','F','G','A','B','Am','Bm','Cm','Dm','Em','Fm','Gm',
 $('insert').onclick = () => insertChord($('custom').value.trim());
 $('custom').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); insertChord($('custom').value.trim()); } };
 
-function busy(on) { $('save').disabled = $('delete').disabled = $('picker').disabled = $('newBtn').disabled = $('trackFile').disabled = on; }
+function busy(on) { $('save').disabled = $('delete').disabled = $('picker').disabled = $('newBtn').disabled = $('trackFile').disabled = $('partFile').disabled = on; }
 
 $('editor').onsubmit = async e => {
   e.preventDefault();
@@ -240,6 +241,7 @@ $('editor').onsubmit = async e => {
   song.accidental = $('accidental').value;
   Object.assign(song, cleanOptions(song.body));
   song.tracks = opts.tracks.map((t, i) => ({ name: t.name.trim() || `Track ${i + 1}`, file: t.file }));
+  song.parts = opts.parts.map((t, i) => ({ name: t.name.trim() || `Part ${i + 1}`, file: t.file }));
   if (!opts.tones.length) { status(I18n.t('סמנו לפחות טון אחד, או לחצו "סמן הכול".'), true); return; }
   song.updated = new Date().toISOString();
   busy(true); status(I18n.t('שומר…'));
@@ -247,7 +249,7 @@ $('editor').onsubmit = async e => {
     await commit(list => [...list.filter(s => s.id !== song.id), song], `Save song: ${song.title}`);
     editingId = song.id; dirty = false; $('delete').hidden = false; fillPicker();
     status(I18n.t('נשמר ✓ האתר יתעדכן תוך דקה או שתיים.'));
-    const keep = new Set(song.tracks.map(t => t.file));
+    const keep = new Set([...song.tracks, ...song.parts].map(t => t.file));
     await removeFiles([...savedFiles].filter(f => !keep.has(f)));
     savedFiles = keep;
   } catch (err) { status(err.message, true); }
@@ -260,7 +262,7 @@ $('delete').onclick = async () => {
   busy(true); status(I18n.t('מוחק…'));
   try {
     await commit(list => list.filter(s => s.id !== song.id), `Delete song: ${song.title}`);
-    await removeFiles((song.tracks || []).map(t => t.file));
+    await removeFiles([...(song.tracks || []), ...(song.parts || [])].map(t => t.file));
     editingId = null; fillPicker(); open(null); status(I18n.t('השיר נמחק ✓'));
   } catch (err) { status(err.message, true); }
   busy(false);
@@ -315,20 +317,22 @@ const toBase64 = f => new Promise((ok, fail) => {
   r.readAsDataURL(f);
 });
 
-function drawTracks() {
-  if (!opts.tracks.length) { $('trackList').textContent = I18n.t('עדיין לא הועלו פלייבקים.'); return; }
-  $('trackList').replaceChildren(...opts.tracks.map((tr, i) => {
+function drawList(arr, el, empty, redraw) {
+  if (!arr.length) { el.textContent = empty; return; }
+  el.replaceChildren(...arr.map((tr, i) => {
     const row = document.createElement('div'); row.className = 'trackrow';
     const name = document.createElement('input'); name.value = tr.name; name.dir = 'auto';
     name.oninput = () => { tr.name = name.value; };
     name.onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); };
     const file = document.createElement('small'); file.textContent = tr.file.split('/').pop();
     const del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = I18n.t('הסר');
-    del.onclick = () => { opts.tracks.splice(i, 1); dirty = true; drawTracks(); };
+    del.onclick = () => { arr.splice(i, 1); dirty = true; redraw(); };
     row.append(name, file, del);
     return row;
   }));
 }
+const drawTracks = () => drawList(opts.tracks, $('trackList'), I18n.t('עדיין לא הועלו פלייבקים.'), drawTracks);
+const drawParts = () => drawList(opts.parts, $('partList'), I18n.t('עדיין לא הועלו תפקידים.'), drawParts);
 
 async function removeFiles(paths) {
   for (const p of paths) {
@@ -339,25 +343,30 @@ async function removeFiles(paths) {
   }
 }
 
-const trackMsg = (msg, bad) => { $('trackStatus').textContent = msg; $('trackStatus').className = bad ? 'bad' : ''; status(msg, bad); };
-
-$('trackFile').onchange = async () => {
-  const f = $('trackFile').files[0];
-  if (!f) return;
-  const ext = f.name.split('.').pop().toLowerCase();
-  const reset = () => { $('trackFile').value = ''; };
-  if (!AUDIO_EXT.includes(ext)) { trackMsg(I18n.t('סוג הקובץ לא נתמך. השתמשו ב-mp3, m4a, ogg או wav.'), true); reset(); return; }
-  if (f.size > MAX_MB * 1024 * 1024) { trackMsg(I18n.t('הקובץ גדול מדי (עד {mb} MB).', { mb: MAX_MB }), true); reset(); return; }
-  const base = f.name.replace(/\.[^.]+$/, '');
-  const name = $('trackName').value.trim() || base;
-  const path = `audio/${songId()}/${Date.now().toString(36)}-${slug(base)}.${ext}`;
-  const mb = (f.size / 1048576).toFixed(1);
-  busy(true); trackMsg(`${I18n.t('מעלה…')} ${f.name} (${mb} MB)`);
-  try {
-    await api(`contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: `Add track: ${name}`, branch: cfg.branch, content: await toBase64(f) }) });
-    opts.tracks.push({ name, file: path });
-    dirty = true; $('trackName').value = ''; drawTracks();
-    trackMsg(`${f.name} — ${I18n.t('הקובץ הועלה ✓ זכרו ללחוץ "שמירה ופרסום".')}`);
-  } catch (e) { trackMsg(`${f.name} — ${e.message}`, true); }
-  reset(); busy(false);
-};
+/* העלאה מיידית של קובץ למאגר. הרשימה נשמרת עם השיר בלחיצה על "שמירה ופרסום". */
+function wireUpload({ input, nameInput, statusEl, exts, badType, dir, list, redraw }) {
+  const msg = (m, bad) => { statusEl.textContent = m; statusEl.className = bad ? 'bad' : ''; status(m, bad); };
+  input.onchange = async () => {
+    const f = input.files[0];
+    if (!f) return;
+    const ext = f.name.split('.').pop().toLowerCase();
+    const reset = () => { input.value = ''; };
+    if (!exts.includes(ext)) { msg(I18n.t(badType), true); reset(); return; }
+    if (f.size > MAX_MB * 1024 * 1024) { msg(I18n.t('הקובץ גדול מדי (עד {mb} MB).', { mb: MAX_MB }), true); reset(); return; }
+    const base = f.name.replace(/\.[^.]+$/, '');
+    const name = nameInput.value.trim() || base;
+    const path = `${dir}/${songId()}/${Date.now().toString(36)}-${slug(base)}.${ext}`;
+    busy(true); msg(`${I18n.t('מעלה…')} ${f.name} (${(f.size / 1048576).toFixed(1)} MB)`);
+    try {
+      await api(`contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: `Add ${dir}: ${name}`, branch: cfg.branch, content: await toBase64(f) }) });
+      list().push({ name, file: path });
+      dirty = true; nameInput.value = ''; redraw();
+      msg(`${f.name} — ${I18n.t('הקובץ הועלה ✓ זכרו ללחוץ "שמירה ופרסום".')}`);
+    } catch (e) { msg(`${f.name} — ${e.message}`, true); }
+    reset(); busy(false);
+  };
+}
+wireUpload({ input: $('trackFile'), nameInput: $('trackName'), statusEl: $('trackStatus'), exts: AUDIO_EXT,
+  badType: 'סוג הקובץ לא נתמך. השתמשו ב-mp3, m4a, ogg או wav.', dir: 'audio', list: () => opts.tracks, redraw: drawTracks });
+wireUpload({ input: $('partFile'), nameInput: $('partName'), statusEl: $('partStatus'), exts: SCORE_EXT,
+  badType: 'סוג הקובץ לא נתמך. השתמשו ב-PDF, PNG, JPG או SVG.', dir: 'scores', list: () => opts.parts, redraw: drawParts });

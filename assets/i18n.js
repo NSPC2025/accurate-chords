@@ -99,6 +99,16 @@ const I18n = (() => {
     'הקובץ גדול מדי (עד {mb} MB).': 'The file is too large (up to {mb} MB).',
     'הקובץ הועלה ✓ זכרו ללחוץ "שמירה ופרסום".': 'File uploaded ✓ Remember to press "Save and publish".',
     'החיבור ל-GitHub נכשל. בדקו את החיבור לאינטרנט, או נסו קובץ קטן יותר.': 'The connection to GitHub failed. Check your internet connection, or try a smaller file.',
+    'תפקידים ותווים': 'Parts and notation',
+    'פתח במסך מלא': 'Open full size',
+    'פתח את הקובץ (PDF)': 'Open file (PDF)',
+    'תווים או תפקידים שכתבת בתוכנת תווים או הוצאת בשמיעה (למשל גיטרה, בס, קלידים). מייצאים מהתוכנה כ-PDF או כתמונה (PNG, JPG, SVG) ומעלים כאן. באתר כל תפקיד מוצג בלשונית משלו. התווים מוצגים בסולם שבו נכתבו, בלי טרנספוזיציה. עד 25MB לקובץ.':
+      'Notation or parts you wrote in notation software or transcribed by ear (e.g. guitar, bass, keys). Export from the software as PDF or an image (PNG, JPG, SVG) and upload here. On the site each part appears in its own tab. Notation is shown in the key it was written in, without transposition. Up to 25MB per file.',
+    'שם התפקיד': 'Part name',
+    'גיטרה': 'Guitar',
+    'קובץ תווים': 'Notation file',
+    'עדיין לא הועלו תפקידים.': 'No parts uploaded yet.',
+    'סוג הקובץ לא נתמך. השתמשו ב-PDF, PNG, JPG או SVG.': 'Unsupported file type. Use PDF, PNG, JPG or SVG.',
     // הודעות דינמיות
     'ה-Token שגוי או שפג תוקפו.': 'The token is wrong or has expired.',
     'אין הרשאה. ודאו של-Token יש Contents: Read and write.': 'No permission. Make sure the token has Contents: Read and write.',

@@ -82,6 +82,39 @@ $('metroBtn').onclick = () => {
   $('metroBtn').classList.add('active');
 };
 
+/* תפקידים ותווים: לשונית לכל תפקיד, תמונה או PDF */
+const IMG = /\.(png|jpe?g|webp|svg)$/i;
+const canEmbedPdf = () => !!navigator.pdfViewerEnabled && matchMedia('(pointer: fine)').matches;
+function showPart(i) {
+  const part = current.parts[i], url = encodeURI(part.file), view = $('partView');
+  [...$('partTabs').children].forEach((b, j) => { b.classList.toggle('active', i === j); b.setAttribute('aria-selected', i === j); });
+  const link = document.createElement('a');
+  link.className = 'open'; link.href = url; link.target = '_blank'; link.rel = 'noopener';
+  if (IMG.test(part.file)) {
+    const img = new Image(); img.src = url; img.alt = part.name; img.loading = 'lazy';
+    link.textContent = I18n.t('פתח במסך מלא');
+    view.replaceChildren(img, document.createElement('br'), link);
+  } else if (canEmbedPdf()) {
+    const frame = document.createElement('iframe'); frame.src = url + '#view=FitH'; frame.title = part.name;
+    link.textContent = I18n.t('פתח את הקובץ (PDF)');
+    view.replaceChildren(frame, link);
+  } else {
+    link.className = 'open pdfbtn'; link.textContent = `${I18n.t('פתח את הקובץ (PDF)')} · ${part.name}`;
+    view.replaceChildren(link);
+  }
+}
+function setupParts() {
+  const list = current.parts || [];
+  $('parts').hidden = !list.length;
+  $('partView').replaceChildren();
+  $('partTabs').replaceChildren(...list.map((p, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = p.name;
+    b.onclick = () => showPart(i);
+    return b;
+  }));
+  if (list.length) showPart(0);
+}
+
 /* פלייבקים ב-Web Audio: כל הכלים מתחילים באותו רגע בדיוק, ולכן אין סחף בין הקבצים.
    המחיר: הקבצים נטענים לזיכרון בלחיצה הראשונה על נגן. */
 let tracks = [], ctx = null, loaded = null, loading = false, playing = false;
@@ -226,7 +259,7 @@ function route() {
         return [sep, b];
       }));
     $('metroBtn').hidden = !(Number(current.bpm) > 0);
-    setupPlayer();
+    setupParts(); setupPlayer();
     document.title = `${current.title} · ChordBook`;
     drawSong();
     scrollTo(0, 0);

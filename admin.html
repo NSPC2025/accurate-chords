@@ -8,7 +8,7 @@
   <title>ChordBook · ניהול</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Sora:wght@600;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=15">
+  <link rel="stylesheet" href="assets/style.css?v=16">
 </head>
 <body>
   <header class="top">
@@ -91,6 +91,17 @@
           </div>
           <p id="trackStatus" role="status"></p>
         </details>
+        <details open>
+          <summary>תפקידים ותווים</summary>
+          <p class="muted">תווים או תפקידים שכתבת בתוכנת תווים או הוצאת בשמיעה (למשל גיטרה, בס, קלידים). מייצאים מהתוכנה כ-PDF או כתמונה (PNG, JPG, SVG) ומעלים כאן. באתר כל תפקיד מוצג בלשונית משלו. התווים מוצגים בסולם שבו נכתבו, בלי טרנספוזיציה. עד 25MB לקובץ.</p>
+          <div id="partList" class="tracks"></div>
+          <div class="row">
+            <label class="group">שם התפקיד <input id="partName" class="nodirty" list="partNames" placeholder="גיטרה"></label>
+            <datalist id="partNames"><option value="מלודיה"><option value="גיטרה"><option value="גיטרה בס"><option value="קלידים"><option value="תופים"><option value="כינור"><option value="חליל"><option value="שירה"></datalist>
+            <input type="file" id="partFile" class="nodirty" aria-label="קובץ תווים" accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,application/pdf,image/*">
+          </div>
+          <p id="partStatus" role="status"></p>
+        </details>
         <h2>תצוגה מקדימה</h2>
         <div class="row">
           <label class="group">טון <select id="previewTone" class="nodirty"></select></label>
@@ -105,8 +116,8 @@
     </div>
     <p id="status" role="status"></p>
   </main>
-  <script src="assets/i18n.js?v=15"></script>
-  <script src="assets/chords.js?v=15"></script>
-  <script src="assets/admin.js?v=15"></script>
+  <script src="assets/i18n.js?v=16"></script>
+  <script src="assets/chords.js?v=16"></script>
+  <script src="assets/admin.js?v=16"></script>
 </body>
 </html>

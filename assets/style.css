@@ -124,3 +124,15 @@ input[type=range],input[type=checkbox] { accent-color:var(--accent); }
 .btns .s.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 .sname { max-width:100%; font-size:.8rem; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media print { .player { display:none; } }
+
+/* תפקידים ותווים */
+.parts { margin-top:20px; }
+.parts h2 { font-size:1.1rem; margin:0 0 8px; }
+.tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; }
+.tabs button { border-radius:999px; padding:6px 16px; white-space:nowrap; flex:none; }
+.partview { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; box-shadow:var(--shadow); text-align:center; }
+.partview img { max-width:100%; height:auto; background:#fff; border-radius:8px; }
+.partview iframe { width:100%; height:80vh; border:0; border-radius:8px; background:#fff; }
+.partview .open { display:inline-block; margin-top:10px; font-weight:500; }
+.partview .pdfbtn { margin:6px 0; padding:12px 20px; border:1px solid var(--accent); border-radius:10px; text-decoration:none; }
+@media print { .tabs { display:none; } .partview { border:0; box-shadow:none; } .partview .open { display:none; } }
