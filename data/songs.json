@@ -64,7 +64,16 @@
       "Ebmaj7": "Eb",
       "D7": "D7"
     },
-    "tracks": [],
-    "updated": "2026-12-09T14:53:03.710Z"
+    "tracks": [
+      {
+        "name": "קולות ראשיים",
+        "file": "audio/mxg4byiz-15rx/mxg93b71-audio-1.mp3"
+      },
+      {
+        "name": "קולות רקע",
+        "file": "audio/mxg4byiz-15rx/mxg99bo8-audio-2.mp3"
+      }
+    ],
+    "updated": "2026-12-09T15:02:09.167Z"
   }
 ]
