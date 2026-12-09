@@ -82,37 +82,23 @@ $('metroBtn').onclick = () => {
   $('metroBtn').classList.add('active');
 };
 
-/* תפקידים ותווים: לשונית לכל תפקיד, תמונה או PDF */
-const IMG = /\.(png|jpe?g|webp|svg)$/i;
-const canEmbedPdf = () => !!navigator.pdfViewerEnabled && matchMedia('(pointer: fine)').matches;
-function showPart(i) {
-  const part = current.parts[i], url = encodeURI(part.file), view = $('partView');
-  [...$('partTabs').children].forEach((b, j) => { b.classList.toggle('active', i === j); b.setAttribute('aria-selected', i === j); });
-  const link = document.createElement('a');
-  link.className = 'open'; link.href = url; link.target = '_blank'; link.rel = 'noopener';
-  if (IMG.test(part.file)) {
-    const img = new Image(); img.src = url; img.alt = part.name; img.loading = 'lazy';
-    link.textContent = I18n.t('פתח במסך מלא');
-    view.replaceChildren(img, document.createElement('br'), link);
-  } else if (canEmbedPdf()) {
-    const frame = document.createElement('iframe'); frame.src = url + '#view=FitH'; frame.title = part.name;
-    link.textContent = I18n.t('פתח את הקובץ (PDF)');
-    view.replaceChildren(frame, link);
-  } else {
-    link.className = 'open pdfbtn'; link.textContent = `${I18n.t('פתח את הקובץ (PDF)')} · ${part.name}`;
-    view.replaceChildren(link);
-  }
-}
+/* תפקידים ותווים: רשימה מקופלת עם כפתור הורדה לכל תפקיד */
+const safeName = s => String(s).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
 function setupParts() {
   const list = current.parts || [];
-  $('parts').hidden = !list.length;
-  $('partView').replaceChildren();
-  $('partTabs').replaceChildren(...list.map((p, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = p.name;
-    b.onclick = () => showPart(i);
-    return b;
+  $('parts').hidden = !list.length; $('parts').open = false;
+  $('partCount').textContent = list.length ? `(${list.length})` : '';
+  $('partList').replaceChildren(...list.map(part => {
+    const ext = part.file.split('.').pop().toLowerCase();
+    const row = document.createElement('div'); row.className = 'partrow';
+    const name = document.createElement('bdi'); name.className = 'pname'; name.textContent = part.name; name.title = part.name;
+    const badge = document.createElement('span'); badge.className = 'ext'; badge.textContent = ext.toUpperCase();
+    const a = document.createElement('a'); a.className = 'dl'; a.href = encodeURI(part.file);
+    a.download = `${safeName(current.title)} - ${safeName(part.name)}.${ext}`;
+    a.textContent = '⬇ ' + I18n.t('הורדה');
+    row.append(name, badge, a);
+    return row;
   }));
-  if (list.length) showPart(0);
 }
 
 /* פלייבקים ב-Web Audio: כל הכלים מתחילים באותו רגע בדיוק, ולכן אין סחף בין הקבצים.
