@@ -1,5 +1,45 @@
 [
   {
+    "id": "mxg4byiz-15rx",
+    "title": "שיר אהבה סטנדרטי",
+    "artist": "אריק איינשטיין",
+    "lang": "he",
+    "key": "Gm",
+    "capo": "",
+    "bpm": "",
+    "body": "פתיחה (משמאל לימין):\n\n[Eb9sus4][Eb7sus4]\n[Eb9sus4][Eb7sus4]\n\nבית:\n\n[Gm]אז התחלתי[D7/F#] ללכת\n[Fm6]לא חשבתי ב[Bb7]כלל לאן\n[Ebmaj7]רק רצית[Ebm7(add11)]י ללכת\n[Cm7]ללכת את [D7]כל הזמן.\n[Gm]לא פגשתי [D7/F#]בדרך\nאף [Fm6]אחד\nכמה מצ[Bb7]חיק להיות[Ebmaj7] לבד[Ebm7(add11)]\nכי [Cm7]אני אוהב אותך.[F7]..\n\n[Gm]כשאת מ[D7/F#]חייכת\n[Fm6]יפה ה[Bb7]חיוך שלך\n[Ebmaj7]וכשאת[Ebm7(add11)] בשלכת\n[Cm7]הכל אז ע[D7]צוב כל כך.\n[Gm]למה בא לי [D7/F#]ללכת\nלא [Fm6]אדע\nבואי נת[Bb7]חיל מהת[Ebmaj7]חלה[Ebm7(add11)]\nכי [Cm7]אני אוהב אותך[F]...[~F7]\n\nפזמון:\n\n[Cm7]היו י[F7]מים בהם [Bbmaj7]הרגשתי זר[G7]\n[Cm7]אבל עכ[F7]שיו הכל[Bbmaj7] חז[G7]ר...\n\n[Cm7][F7]\n\nבית:\n\n[Gm]אז על מה את [D7/F#]חושבת\n[Fm6]שקטה ו[Bb7]יפה כל כך\n[Ebmaj7]אז על מה [Ebm7(add11)]את חולמת\n[Am7b5]גלי החל[D7]ום שלך.\n[Gm]למה בא לי[D7/F#] ללכת\nלא [Fm6]אדע\nבואי נת[Bb7]חיל מה[Ebmaj7]תחלה[Ebm7(add11)]\nכי [Cm7]אני אוהב אותך[F]..[F7].\n\nפזמון:\n\n[Cm7]היו י[F7]מים בהם [Dm7b5]הרגשתי זר[G7]\n[Cm7]אבל עכ[F7]שיו הכל[Bbmaj7] חז[G7]ר...",
+    "accidental": "",
+    "tones": [],
+    "overrides": {},
+    "simple": {
+      "Eb9sus4": "-",
+      "Eb7sus4": "-",
+      "Ebm7(add11)": "Ebm7",
+      "Fm6": "Fm",
+      "D7/F#": "D7",
+      "Bb7": "Bb7",
+      "Ebmaj7": "Eb",
+      "D7": "D7",
+      "Dm7b5": "Fm",
+      "Am7b5": "Cm"
+    },
+    "tracks": [
+      {
+        "name": "קולות ראשיים",
+        "file": "audio/mxg4byiz-15rx/mxg93b71-audio-1.mp3"
+      },
+      {
+        "name": "קולות רקע",
+        "file": "audio/mxg4byiz-15rx/mxg99bo8-audio-2.mp3"
+      },
+      {
+        "name": "אינסטרומנטל",
+        "file": "audio/mxg4byiz-15rx/mxg9gbm4-audio-3.mp3"
+      }
+    ],
+    "updated": "2026-12-09T15:42:16.810Z"
+  },
+  {
     "id": "mxb0qgb2-v0d1",
     "title": "אבסורד",
     "artist": "שלמה ארצי",
@@ -40,46 +80,12 @@
         "file": "audio/mxb0qgb2-v0d1/mxfcwyla-audio-3.mp3"
       }
     ],
-    "updated": "2026-12-08T23:58:27.295Z"
-  },
-  {
-    "id": "mxg4byiz-15rx",
-    "title": "שיר אהבה סטנדרטי",
-    "artist": "אריק איינשטיין",
-    "lang": "he",
-    "key": "Gm",
-    "capo": "",
-    "bpm": "",
-    "body": "פתיחה (משמאל לימין):\n\n[Eb9sus4][Eb7sus4]\n[Eb9sus4][Eb7sus4]\n\nבית:\n\n[Gm]אז התחלתי[D7/F#] ללכת\n[Fm6]לא חשבתי ב[Bb7]כלל לאן\n[Ebmaj7]רק רצית[Ebm7(add11)]י ללכת\n[Cm7]ללכת את [D7]כל הזמן.\n[Gm]לא פגשתי [D7/F#]בדרך\nאף [Fm6]אחד\nכמה מצ[Bb7]חיק להיות[Ebmaj7] לבד[Ebm7(add11)]\nכי [Cm7]אני אוהב אותך.[F7]..\n\n[Gm]כשאת מ[D7/F#]חייכת\n[Fm6]יפה ה[Bb7]חיוך שלך\n[Ebmaj7]וכשאת[Ebm7(add11)] בשלכת\n[Cm7]הכל אז ע[D7]צוב כל כך.\n[Gm]למה בא לי [D7/F#]ללכת\nלא [Fm6]אדע\nבואי נת[Bb7]חיל מהת[Ebmaj7]חלה[Ebm7(add11)]\nכי [Cm7]אני אוהב אותך[F]...[~F7]\n\nפזמון:\n\n[Cm7]היו י[F7]מים בהם [Bbmaj7]הרגשתי זר[G7]\n[Cm7]אבל עכ[F7]שיו הכל[Bbmaj7] חז[G7]ר...\n\n[Cm7][F7]\n\nבית:\n\n[Gm]אז על מה את [D7/F#]חושבת\n[Fm6]שקטה ו[Bb7]יפה כל כך\n[Ebmaj7]אז על מה [Ebm7(add11)]את חולמת\n[Am7b5]גלי החל[D7]ום שלך.\n[Gm]למה בא לי[D7/F#] ללכת\nלא [Fm6]אדע\nבואי נת[Bb7]חיל מה[Ebmaj7]תחלה[Ebm7(add11)]\nכי [Cm7]אני אוהב אותך[F]..[F7].\n\nפזמון:\n\n[Cm7]היו י[F7]מים בהם [Dm7b5]הרגשתי זר[G7]\n[Cm7]אבל עכ[F7]שיו הכל[Bbmaj7] חז[G7]ר...",
-    "accidental": "",
-    "tones": [],
-    "overrides": {},
-    "simple": {
-      "Eb9sus4": "-",
-      "Eb7sus4": "-",
-      "Ebm7(add11)": "Ebm7",
-      "Fm6": "Fm",
-      "D7/F#": "D7",
-      "Bb7": "Bb7",
-      "Ebmaj7": "Eb",
-      "D7": "D7",
-      "Dm7b5": "Fm",
-      "Am7b5": "Cm"
-    },
-    "tracks": [
+    "parts": [
       {
-        "name": "קולות ראשיים",
-        "file": "audio/mxg4byiz-15rx/mxg93b71-audio-1.mp3"
-      },
-      {
-        "name": "קולות רקע",
-        "file": "audio/mxg4byiz-15rx/mxg99bo8-audio-2.mp3"
-      },
-      {
-        "name": "אינסטרומנטל",
-        "file": "audio/mxg4byiz-15rx/mxg9gbm4-audio-3.mp3"
+        "name": "גיטרה",
+        "file": "scores/mxb0qgb2-v0d1/mxgnc0vn-track.pdf"
       }
     ],
-    "updated": "2026-12-09T15:42:16.810Z"
+    "updated": "2026-12-09T21:36:11.907Z"
   }
 ]
